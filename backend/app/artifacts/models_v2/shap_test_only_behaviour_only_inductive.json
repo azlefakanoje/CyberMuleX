@@ -1,0 +1,2008 @@
+{
+  "model_name": "Logistic Regression",
+  "explainer_type": "LinearExplainer",
+  "computed_on": "held_out_test_only",
+  "test_sample_count": 45,
+  "feature_count": 21,
+  "base_value": -2.10031,
+  "additivity_max_error": 2.22e-15,
+  "global_importance": [
+    {
+      "feature": "fan_in_ratio",
+      "label": "Fan-in diversity ratio",
+      "mean_abs_shap": 1.45393
+    },
+    {
+      "feature": "total_counterparties",
+      "label": "Total unique counterparties",
+      "mean_abs_shap": 1.40347
+    },
+    {
+      "feature": "avg_tx_amount",
+      "label": "Average transaction amount (INR)",
+      "mean_abs_shap": 0.86678
+    },
+    {
+      "feature": "rapid_pass_through_ratio",
+      "label": "Rapid pass-through ratio",
+      "mean_abs_shap": 0.83701
+    },
+    {
+      "feature": "unique_out_counterparties",
+      "label": "Unique outbound receivers (fan-out)",
+      "mean_abs_shap": 0.75519
+    },
+    {
+      "feature": "tx_burst_1h_max",
+      "label": "Max transactions in 1-hour window",
+      "mean_abs_shap": 0.72654
+    },
+    {
+      "feature": "out_tx_count",
+      "label": "Outbound transaction count",
+      "mean_abs_shap": 0.67509
+    },
+    {
+      "feature": "rapid_pass_through_count",
+      "label": "Rapid in->out transfers (<=60m)",
+      "mean_abs_shap": 0.54828
+    },
+    {
+      "feature": "net_flow_ratio",
+      "label": "Net retained flow ratio",
+      "mean_abs_shap": 0.54009
+    },
+    {
+      "feature": "balance_to_outflow_ratio",
+      "label": "Balance vs total outflow ratio",
+      "mean_abs_shap": 0.42796
+    },
+    {
+      "feature": "unique_in_counterparties",
+      "label": "Unique inbound senders (fan-in)",
+      "mean_abs_shap": 0.3592
+    },
+    {
+      "feature": "in_tx_count",
+      "label": "Inbound transaction count",
+      "mean_abs_shap": 0.32402
+    },
+    {
+      "feature": "velocity_per_day",
+      "label": "Transactions per active day",
+      "mean_abs_shap": 0.29786
+    },
+    {
+      "feature": "circular_partner_count",
+      "label": "Accounts in circular transfer cycles",
+      "mean_abs_shap": 0.29778
+    },
+    {
+      "feature": "total_out_amount",
+      "label": "Total outbound amount (INR)",
+      "mean_abs_shap": 0.29079
+    },
+    {
+      "feature": "in_out_ratio",
+      "label": "Inbound/outbound amount ratio",
+      "mean_abs_shap": 0.27013
+    },
+    {
+      "feature": "min_pass_through_minutes",
+      "label": "Fastest in->out delay (minutes)",
+      "mean_abs_shap": 0.25436
+    },
+    {
+      "feature": "amount_cv",
+      "label": "Transaction amount volatility (CV)",
+      "mean_abs_shap": 0.14852
+    },
+    {
+      "feature": "total_in_amount",
+      "label": "Total inbound amount (INR)",
+      "mean_abs_shap": 0.12067
+    },
+    {
+      "feature": "fan_out_ratio",
+      "label": "Fan-out diversity ratio",
+      "mean_abs_shap": 0.1015
+    },
+    {
+      "feature": "circular_tx_count",
+      "label": "Circular loop transfers (graph)",
+      "mean_abs_shap": 0.03075
+    }
+  ],
+  "per_test_account": {
+    "ACC-005": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.688,
+        "shap_value": -0.62153,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.69) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.44058,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      }
+    ],
+    "ACC-010": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-015": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.14882,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 37719.62,
+        "shap_value": 0.7166,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (37,720) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.5523,
+        "shap_value": -0.4991,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.55) reduces mule risk"
+      }
+    ],
+    "ACC-020": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 2.0,
+        "shap_value": 0.67193,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (2) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6187,
+        "shap_value": -0.55901,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.62) reduces mule risk"
+      }
+    ],
+    "ACC-025": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 2.0,
+        "shap_value": 0.67193,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (2) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-030": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 10382.75,
+        "shap_value": -0.63475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (10,383) reduces mule risk"
+      }
+    ],
+    "ACC-036": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 0.0,
+        "shap_value": 1.87409,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (0) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 0.0,
+        "shap_value": -1.62181,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (0) reduces mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 0.0,
+        "shap_value": -1.14801,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (0) reduces mule risk"
+      }
+    ],
+    "ACC-041": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 3.0,
+        "shap_value": 0.52987,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (3) increases mule risk"
+      }
+    ],
+    "ACC-046": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 1.00377,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.555,
+        "shap_value": -0.50154,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.56) reduces mule risk"
+      }
+    ],
+    "ACC-051": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 1.72904,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9703,
+        "shap_value": -0.87621,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.97) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      }
+    ],
+    "ACC-057": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-063": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 3.0,
+        "shap_value": 0.52987,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (3) increases mule risk"
+      }
+    ],
+    "ACC-069": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9834,
+        "shap_value": -0.88803,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      }
+    ],
+    "ACC-074": [
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 70929.22,
+        "shap_value": 2.35826,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (70,929) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.14882,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 3.0,
+        "shap_value": 0.52987,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (3) increases mule risk"
+      }
+    ],
+    "ACC-079": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.981,
+        "shap_value": -0.88586,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      }
+    ],
+    "ACC-084": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 3.0,
+        "shap_value": 0.52987,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (3) increases mule risk"
+      }
+    ],
+    "ACC-089": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9655,
+        "shap_value": -0.87188,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.97) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      }
+    ],
+    "ACC-094": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.14882,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9918,
+        "shap_value": -0.8956,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.99) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-099": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 47716.09,
+        "shap_value": 1.21076,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (47,716) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 2.0,
+        "shap_value": 0.67193,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (2) increases mule risk"
+      }
+    ],
+    "ACC-104": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9662,
+        "shap_value": -0.87251,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.97) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      }
+    ],
+    "ACC-105": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 1.72904,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 2403.78,
+        "shap_value": -1.02918,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (2,404) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 0.0,
+        "shap_value": 0.95605,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (0) increases mule risk"
+      }
+    ],
+    "ACC-111": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 3.0,
+        "shap_value": 0.52987,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (3) increases mule risk"
+      }
+    ],
+    "ACC-114": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 1.72904,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 21.1754,
+        "shap_value": -0.99853,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (21.18) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      }
+    ],
+    "ACC-117": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 42126.77,
+        "shap_value": 0.93446,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (42,127) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6262,
+        "shap_value": -0.56577,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.63) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-122": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 1.72904,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 1826.26,
+        "shap_value": -1.05773,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (1,826) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      }
+    ],
+    "ACC-128": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 5192.03,
+        "shap_value": -0.89135,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (5,192) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9541,
+        "shap_value": -0.86159,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.95) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      }
+    ],
+    "ACC-133": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9838,
+        "shap_value": -0.88839,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 2.0,
+        "shap_value": 0.70928,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (2) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      }
+    ],
+    "ACC-138": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.6667,
+        "shap_value": 1.15488,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.67) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.14882,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.70033,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      }
+    ],
+    "ACC-M021": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 0.0,
+        "shap_value": 1.87409,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (0) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 0.0,
+        "shap_value": -1.62181,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (0) reduces mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 0.0,
+        "shap_value": -1.14801,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (0) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      }
+    ],
+    "ACC-M022": [
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 88291.48,
+        "shap_value": 3.21654,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (88,291) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 1.14264,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 2.0,
+        "shap_value": 1.13292,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (2) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.5,
+        "shap_value": 1.1027,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.50) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 1.00377,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      }
+    ],
+    "ACC-M023": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.76076,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 61508.59,
+        "shap_value": 1.89257,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (61,509) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 1.14264,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 2.0,
+        "shap_value": 1.13292,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (2) increases mule risk"
+      }
+    ],
+    "ACC-M024": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 1.29425,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.55535,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-M025": [
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 111697.72,
+        "shap_value": 4.37359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (111,698) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.76076,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      }
+    ],
+    "ACC-M026": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.6667,
+        "shap_value": 1.6555,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.67) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 56066.46,
+        "shap_value": 1.62355,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (56,066) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.14882,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 2.0,
+        "shap_value": 1.13292,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (2) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 3.0,
+        "shap_value": 0.53713,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (3) increases mule risk"
+      }
+    ],
+    "ACC-M027": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.76076,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 62110.8,
+        "shap_value": 1.92234,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (62,111) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 3.0,
+        "shap_value": 1.91967,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (3) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 1.14264,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      }
+    ],
+    "ACC-M901": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 1.58398,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 51500.0,
+        "shap_value": 1.39781,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (51,500) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 1.0,
+        "shap_value": 0.81399,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (1) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 2.0,
+        "shap_value": 0.76214,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (2) increases mule risk"
+      }
+    ],
+    "ACC-M902": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 58500.0,
+        "shap_value": 1.74385,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (58,500) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 1.72904,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9832,
+        "shap_value": -0.88785,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      }
+    ],
+    "ACC-M903": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 3.9188,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 1.72904,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 45000.0,
+        "shap_value": 1.07649,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (45,000) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9783,
+        "shap_value": -0.88343,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 1.0,
+        "shap_value": 0.88144,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (1) increases mule risk"
+      }
+    ],
+    "ACC-M904": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.76076,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 64500.0,
+        "shap_value": 2.04045,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (64,500) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 1.29425,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 1.14264,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      }
+    ],
+    "ACC-M905": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.76076,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.43893,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 1.29425,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 47000.0,
+        "shap_value": 1.17536,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (47,000) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 1.14264,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      }
+    ],
+    "ACC-B003": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.625,
+        "shap_value": 1.32776,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.62) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.14882,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 0.0,
+        "shap_value": 0.95605,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (0) increases mule risk"
+      }
+    ],
+    "ACC-B009": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 1.00377,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 0.0,
+        "shap_value": 0.95605,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (0) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9928,
+        "shap_value": 0.89484,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.99) increases mule risk"
+      }
+    ],
+    "ACC-B014": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 0.0,
+        "shap_value": 0.95605,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (0) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9967,
+        "shap_value": 0.89836,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "in_out_ratio",
+        "label": "Inbound/outbound amount ratio",
+        "value": 10.0,
+        "shap_value": -0.87999,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound/outbound amount ratio (10) reduces mule risk"
+      }
+    ],
+    "ACC-B019": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.29388,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 0.0,
+        "shap_value": 0.95605,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (0) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9876,
+        "shap_value": 0.89015,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.99) increases mule risk"
+      }
+    ],
+    "ACC-B024": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.23475,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 0.0,
+        "shap_value": 1.05359,
+        "impact": "INCREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (0) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 0.0,
+        "shap_value": 0.95605,
+        "impact": "INCREASES_RISK",
+        "explanation": "Outbound transaction count (0) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9969,
+        "shap_value": 0.89854,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "in_out_ratio",
+        "label": "Inbound/outbound amount ratio",
+        "value": 10.0,
+        "shap_value": -0.87999,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound/outbound amount ratio (10) reduces mule risk"
+      }
+    ]
+  }
+}

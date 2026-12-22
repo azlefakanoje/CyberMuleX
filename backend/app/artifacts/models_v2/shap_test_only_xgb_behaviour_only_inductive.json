@@ -1,0 +1,2008 @@
+{
+  "model_name": "XGBoost",
+  "explainer_type": "TreeExplainer",
+  "computed_on": "held_out_test_only",
+  "test_sample_count": 45,
+  "feature_count": 21,
+  "base_value": 0.16929,
+  "additivity_max_error": 3.951e-06,
+  "global_importance": [
+    {
+      "feature": "total_counterparties",
+      "label": "Total unique counterparties",
+      "mean_abs_shap": 2.54639
+    },
+    {
+      "feature": "balance_to_outflow_ratio",
+      "label": "Balance vs total outflow ratio",
+      "mean_abs_shap": 2.27397
+    },
+    {
+      "feature": "net_flow_ratio",
+      "label": "Net retained flow ratio",
+      "mean_abs_shap": 0.53983
+    },
+    {
+      "feature": "rapid_pass_through_ratio",
+      "label": "Rapid pass-through ratio",
+      "mean_abs_shap": 0.44725
+    },
+    {
+      "feature": "min_pass_through_minutes",
+      "label": "Fastest in->out delay (minutes)",
+      "mean_abs_shap": 0.38459
+    },
+    {
+      "feature": "amount_cv",
+      "label": "Transaction amount volatility (CV)",
+      "mean_abs_shap": 0.23673
+    },
+    {
+      "feature": "avg_tx_amount",
+      "label": "Average transaction amount (INR)",
+      "mean_abs_shap": 0.13361
+    },
+    {
+      "feature": "out_tx_count",
+      "label": "Outbound transaction count",
+      "mean_abs_shap": 0.11612
+    },
+    {
+      "feature": "in_out_ratio",
+      "label": "Inbound/outbound amount ratio",
+      "mean_abs_shap": 0.10388
+    },
+    {
+      "feature": "velocity_per_day",
+      "label": "Transactions per active day",
+      "mean_abs_shap": 0.05954
+    },
+    {
+      "feature": "tx_burst_1h_max",
+      "label": "Max transactions in 1-hour window",
+      "mean_abs_shap": 0.04696
+    },
+    {
+      "feature": "in_tx_count",
+      "label": "Inbound transaction count",
+      "mean_abs_shap": 0.04364
+    },
+    {
+      "feature": "total_out_amount",
+      "label": "Total outbound amount (INR)",
+      "mean_abs_shap": 0.03354
+    },
+    {
+      "feature": "rapid_pass_through_count",
+      "label": "Rapid in->out transfers (<=60m)",
+      "mean_abs_shap": 0.0224
+    },
+    {
+      "feature": "unique_out_counterparties",
+      "label": "Unique outbound receivers (fan-out)",
+      "mean_abs_shap": 0.01998
+    },
+    {
+      "feature": "total_in_amount",
+      "label": "Total inbound amount (INR)",
+      "mean_abs_shap": 0.01397
+    },
+    {
+      "feature": "fan_in_ratio",
+      "label": "Fan-in diversity ratio",
+      "mean_abs_shap": 0.01382
+    },
+    {
+      "feature": "fan_out_ratio",
+      "label": "Fan-out diversity ratio",
+      "mean_abs_shap": 0.01183
+    },
+    {
+      "feature": "unique_in_counterparties",
+      "label": "Unique inbound senders (fan-in)",
+      "mean_abs_shap": 0.0
+    },
+    {
+      "feature": "circular_tx_count",
+      "label": "Circular loop transfers (graph)",
+      "mean_abs_shap": 0.0
+    },
+    {
+      "feature": "circular_partner_count",
+      "label": "Accounts in circular transfer cycles",
+      "mean_abs_shap": 0.0
+    }
+  ],
+  "per_test_account": {
+    "ACC-005": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.946,
+        "shap_value": -2.5887,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.95) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 2.02966,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.688,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.69) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.43324,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35967,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-010": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.32407,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 6.2361,
+        "shap_value": -2.42398,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (6.24) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.40013,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.3662,
+        "shap_value": 0.32579,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.37) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.31198,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-015": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 1.8169,
+        "shap_value": -2.56761,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (1.82) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.76054,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.5523,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.55) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.4711,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.3874,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-020": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 3.17516,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 7.3034,
+        "shap_value": -2.21031,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (7.30) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6187,
+        "shap_value": -0.69079,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.62) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.41658,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.34967,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-025": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.27975,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.662,
+        "shap_value": -1.3934,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.66) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.4012,
+        "shap_value": -0.76288,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.40) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.41162,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.34967,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-030": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.91148,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 2.09784,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.42842,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.38469,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.6057,
+        "shap_value": 0.32579,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.61) increases mule risk"
+      }
+    ],
+    "ACC-036": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 0.0,
+        "shap_value": 3.32407,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (0) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.09227,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.58157,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.3505,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.0,
+        "shap_value": 0.32579,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0) increases mule risk"
+      }
+    ],
+    "ACC-041": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 3.20691,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 2.4818,
+        "shap_value": -2.44519,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (2.48) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.40358,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.34967,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.3827,
+        "shap_value": 0.18782,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0.38) increases mule risk"
+      }
+    ],
+    "ACC-046": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 5.9713,
+        "shap_value": -2.58415,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (5.97) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 1.55773,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.555,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.56) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.4711,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 284.0,
+        "shap_value": -0.41366,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (284) reduces mule risk"
+      }
+    ],
+    "ACC-051": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 3.27676,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 6.858,
+        "shap_value": -1.9192,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (6.86) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9703,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.97) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.58629,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.36896,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-057": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 3.32407,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 1.0665,
+        "shap_value": -2.32064,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (1.07) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.1004,
+        "shap_value": 0.6689,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0.10) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.40013,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.4037,
+        "shap_value": 0.33236,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.40) increases mule risk"
+      }
+    ],
+    "ACC-063": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 5.894,
+        "shap_value": -2.536,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (5.89) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 2.04435,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.4706,
+        "shap_value": -0.69079,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.47) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.40358,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.34429,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-069": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.15429,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 3.9338,
+        "shap_value": -2.14567,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (3.93) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9834,
+        "shap_value": -0.69079,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.42519,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35476,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-074": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.073,
+        "shap_value": 2.50441,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.07) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.84627,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.4428,
+        "shap_value": -0.95887,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.44) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.42932,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.40272,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-079": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.17516,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 1.6167,
+        "shap_value": -2.14763,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (1.62) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.981,
+        "shap_value": -0.68433,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.41658,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35476,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-084": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 5.2739,
+        "shap_value": -2.53582,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (5.27) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 2.04813,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.3276,
+        "shap_value": -0.59655,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.33) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.2595,
+        "shap_value": 0.51832,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0.26) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.42024,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-089": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.17516,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 6.5339,
+        "shap_value": -2.09092,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (6.53) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9655,
+        "shap_value": -0.69079,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.97) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.40358,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.34967,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-094": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 1.9605,
+        "shap_value": -2.53528,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (1.96) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.76054,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9918,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.99) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.4711,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.37673,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-099": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.16047,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 2.741,
+        "shap_value": -2.19875,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (2.74) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.7375,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.74) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.43324,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35457,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-104": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.17516,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 6.2914,
+        "shap_value": -1.96018,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (6.29) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9662,
+        "shap_value": -0.69079,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.97) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.2779,
+        "shap_value": 0.51832,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0.28) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.37621,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-105": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 3.32407,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.23092,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.60085,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.35365,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.7062,
+        "shap_value": 0.32579,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.71) increases mule risk"
+      }
+    ],
+    "ACC-111": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 3.21396,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 4.4211,
+        "shap_value": -2.52183,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (4.42) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.44508,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35967,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.0093,
+        "shap_value": 0.31969,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.01) increases mule risk"
+      }
+    ],
+    "ACC-114": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 3.27058,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 21.1754,
+        "shap_value": -1.88931,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (21.18) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.8856,
+        "shap_value": -0.67876,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.89) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.58629,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.36091,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-117": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 3.16047,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 2.852,
+        "shap_value": -2.13448,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (2.85) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6262,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.63) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.42024,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35457,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-122": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 3.27058,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -1.88863,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6462,
+        "shap_value": -0.67876,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.65) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.57645,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.3418,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-128": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.17516,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 14.1404,
+        "shap_value": -2.1004,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (14.14) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9541,
+        "shap_value": -0.67876,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.95) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.37879,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.3185,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-133": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 3.16047,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 1.5506,
+        "shap_value": -2.1295,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (1.55) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9838,
+        "shap_value": -0.72051,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.40587,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.33572,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-138": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 2.1899,
+        "shap_value": -2.89223,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (2.19) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.80205,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.48295,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.3874,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.1294,
+        "shap_value": 0.13587,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.13) increases mule risk"
+      }
+    ],
+    "ACC-M021": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 0.0,
+        "shap_value": 3.32407,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (0) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 2.5431,
+        "shap_value": -2.09227,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (2.54) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.58157,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.3505,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.0,
+        "shap_value": 0.32579,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0) increases mule risk"
+      }
+    ],
+    "ACC-M022": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.0178,
+        "shap_value": 2.63799,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.02) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 1.06604,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 10.0,
+        "shap_value": 0.7122,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (10) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.5,
+        "shap_value": 0.64215,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.50) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.0729,
+        "shap_value": 0.3559,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.07) increases mule risk"
+      }
+    ],
+    "ACC-M023": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.231,
+        "shap_value": 2.56454,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.23) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.40441,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 3.0,
+        "shap_value": 0.6671,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (3) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 0.6403,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.4414,
+        "shap_value": 0.43228,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.44) increases mule risk"
+      }
+    ],
+    "ACC-M024": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 3.34566,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.8919,
+        "shap_value": -2.45958,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.89) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.38576,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.2524,
+        "shap_value": 0.33236,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.25) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.3087,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-M025": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 2.8921,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.4059,
+        "shap_value": -1.42513,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.41) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 0.58902,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.5338,
+        "shap_value": 0.40312,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.53) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 17.0,
+        "shap_value": -0.22431,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (17) reduces mule risk"
+      }
+    ],
+    "ACC-M026": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.0196,
+        "shap_value": 2.63799,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.02) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.25571,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 3.0,
+        "shap_value": 0.69407,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (3) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.6667,
+        "shap_value": 0.64215,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.67) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.0086,
+        "shap_value": 0.40488,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.01) increases mule risk"
+      }
+    ],
+    "ACC-M027": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.0966,
+        "shap_value": 2.64613,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.10) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 1.38122,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 3.0,
+        "shap_value": 0.66131,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (3) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 0.58623,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.2604,
+        "shap_value": 0.43228,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.26) increases mule risk"
+      }
+    ],
+    "ACC-M901": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 2.59971,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.1063,
+        "shap_value": 1.94166,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.11) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.375,
+        "shap_value": -0.90572,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.38) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.35299,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "in_out_ratio",
+        "label": "Inbound/outbound amount ratio",
+        "value": 0.4444,
+        "shap_value": -0.32872,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound/outbound amount ratio (0.44) reduces mule risk"
+      }
+    ],
+    "ACC-M902": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 2.64646,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.2703,
+        "shap_value": 1.34846,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.27) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9832,
+        "shap_value": -0.95887,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.36896,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "in_out_ratio",
+        "label": "Inbound/outbound amount ratio",
+        "value": 0.0,
+        "shap_value": -0.30667,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound/outbound amount ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-M903": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 1.0,
+        "shap_value": 3.34743,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (1) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.3938,
+        "shap_value": -1.17259,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.39) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.9783,
+        "shap_value": -0.82325,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.98) reduces mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.0,
+        "shap_value": 0.58485,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.36896,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-M904": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.0365,
+        "shap_value": 2.00587,
+        "impact": "INCREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.04) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 1.77317,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 0.53,
+        "shap_value": 0.541,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (0.53) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 0.53216,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.3368,
+        "shap_value": 0.43228,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.34) increases mule risk"
+      }
+    ],
+    "ACC-M905": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 2.53442,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 0.6205,
+        "shap_value": -1.26533,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (0.62) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 0.55433,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "amount_cv",
+        "label": "Transaction amount volatility (CV)",
+        "value": 0.2796,
+        "shap_value": 0.54819,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transaction amount volatility (CV) (0.28) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 0.38,
+        "shap_value": 0.53428,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (0.38) increases mule risk"
+      }
+    ],
+    "ACC-B003": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.87285,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 1.92415,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.45099,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.37568,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9936,
+        "shap_value": 0.33236,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.99) increases mule risk"
+      }
+    ],
+    "ACC-B009": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.87285,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 1.72134,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.45099,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.38268,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9928,
+        "shap_value": 0.33236,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.99) increases mule risk"
+      }
+    ],
+    "ACC-B014": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.81361,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 9.0,
+        "shap_value": -1.44343,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (9) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.63691,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.56803,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9967,
+        "shap_value": 0.32278,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      }
+    ],
+    "ACC-B019": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.87285,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 4.0,
+        "shap_value": 2.19326,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (4) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.41313,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.35861,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9876,
+        "shap_value": 0.33236,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.99) increases mule risk"
+      }
+    ],
+    "ACC-B024": [
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -2.80013,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 9.0,
+        "shap_value": -1.46155,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (9) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.63691,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.56803,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9969,
+        "shap_value": 0.32278,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      }
+    ]
+  }
+}

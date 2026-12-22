@@ -1,0 +1,1439 @@
+{
+  "pipeline_version": "phase2_hardened_v2",
+  "seed": 42,
+  "generated_at": "2026-12-21T13:05:49.195024+00:00",
+  "excluded_ablation_features": [
+    "account_age_days",
+    "new_beneficiary_in_count"
+  ],
+  "db_mutated": false,
+  "v1_artifacts_mutated": false,
+  "anomaly_detection_oos": {
+    "login_only": {
+      "mode": "login_only",
+      "uses_future_window": false,
+      "feature_count": 10,
+      "feature_columns": [
+        "hour_sin",
+        "hour_cos",
+        "is_off_hour",
+        "is_new_device",
+        "is_unknown_ip",
+        "is_unusual_location",
+        "is_vpn_or_proxy",
+        "ip_reputation_score",
+        "mfa_missing",
+        "failed_attempts_before"
+      ],
+      "contamination": 0.04,
+      "total_logins": 1493,
+      "true_attack_logins": 25,
+      "oof_flagged": 62,
+      "account_overlap_max": 0,
+      "oof_pooled": {
+        "precision": 0.4032,
+        "recall": 1.0,
+        "f1": 0.5747,
+        "roc_auc": 0.9989,
+        "pr_auc": 0.941,
+        "confusion_matrix": [
+          [
+            1431,
+            37
+          ],
+          [
+            0,
+            25
+          ]
+        ]
+      },
+      "cv_mean_std": {
+        "precision_mean": 0.4452,
+        "precision_std": 0.1642,
+        "recall_mean": 1.0,
+        "recall_std": 0.0,
+        "f1_mean": 0.5986,
+        "f1_std": 0.1543,
+        "roc_auc_mean": 0.9989,
+        "roc_auc_std": 0.0017
+      },
+      "oof_score_separation": {
+        "min_attack_raw": 0.03738,
+        "max_normal_raw": 0.06014,
+        "gap_min_atk_minus_max_norm": -0.02276,
+        "normal_scored_ge_min_attack": 10
+      },
+      "holdout_fold1": {
+        "precision": 0.7143,
+        "recall": 1.0,
+        "f1": 0.8333,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            283,
+            2
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "holdout_fold1_prevalence_aligned": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            285,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "contamination": 0.0167
+      },
+      "folds": [
+        {
+          "precision": 0.7143,
+          "recall": 1.0,
+          "f1": 0.8333,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              283,
+              2
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "fold": 1,
+          "val_samples": 290,
+          "val_attacks": 5,
+          "val_flagged": 7
+        },
+        {
+          "precision": 0.3,
+          "recall": 1.0,
+          "f1": 0.4615,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              303,
+              14
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "fold": 2,
+          "val_samples": 323,
+          "val_attacks": 6,
+          "val_flagged": 20
+        },
+        {
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "roc_auc": 0.9957,
+          "pr_auc": 0.7222,
+          "confusion_matrix": [
+            [
+              298,
+              9
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "fold": 3,
+          "val_samples": 310,
+          "val_attacks": 3,
+          "val_flagged": 12
+        },
+        {
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6667,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              280,
+              5
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "fold": 4,
+          "val_samples": 290,
+          "val_attacks": 5,
+          "val_flagged": 10
+        },
+        {
+          "precision": 0.4615,
+          "recall": 1.0,
+          "f1": 0.6316,
+          "roc_auc": 0.9988,
+          "pr_auc": 0.9583,
+          "confusion_matrix": [
+            [
+              267,
+              7
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "fold": 5,
+          "val_samples": 280,
+          "val_attacks": 6,
+          "val_flagged": 13
+        }
+      ]
+    },
+    "session_post_transfer": {
+      "mode": "session_post_transfer",
+      "uses_future_window": true,
+      "feature_count": 12,
+      "feature_columns": [
+        "hour_sin",
+        "hour_cos",
+        "is_off_hour",
+        "is_new_device",
+        "is_unknown_ip",
+        "is_unusual_location",
+        "is_vpn_or_proxy",
+        "ip_reputation_score",
+        "mfa_missing",
+        "failed_attempts_before",
+        "tx_amount_after_2h",
+        "amount_to_avg_ratio"
+      ],
+      "contamination": 0.04,
+      "total_logins": 1493,
+      "true_attack_logins": 25,
+      "oof_flagged": 62,
+      "account_overlap_max": 0,
+      "oof_pooled": {
+        "precision": 0.4032,
+        "recall": 1.0,
+        "f1": 0.5747,
+        "roc_auc": 1.0,
+        "pr_auc": 0.9985,
+        "confusion_matrix": [
+          [
+            1431,
+            37
+          ],
+          [
+            0,
+            25
+          ]
+        ]
+      },
+      "cv_mean_std": {
+        "precision_mean": 0.4406,
+        "precision_std": 0.1572,
+        "recall_mean": 1.0,
+        "recall_std": 0.0,
+        "f1_mean": 0.596,
+        "f1_std": 0.1446,
+        "roc_auc_mean": 1.0,
+        "roc_auc_std": 0.0
+      },
+      "oof_score_separation": {
+        "min_attack_raw": 0.08675,
+        "max_normal_raw": 0.08682,
+        "gap_min_atk_minus_max_norm": -7e-05,
+        "normal_scored_ge_min_attack": 1
+      },
+      "holdout_fold1": {
+        "precision": 0.7143,
+        "recall": 1.0,
+        "f1": 0.8333,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            283,
+            2
+          ],
+          [
+            0,
+            5
+          ]
+        ]
+      },
+      "holdout_fold1_prevalence_aligned": {
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            284,
+            1
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "contamination": 0.0167
+      },
+      "folds": [
+        {
+          "precision": 0.7143,
+          "recall": 1.0,
+          "f1": 0.8333,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              283,
+              2
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "fold": 1,
+          "val_samples": 290,
+          "val_attacks": 5,
+          "val_flagged": 7
+        },
+        {
+          "precision": 0.3,
+          "recall": 1.0,
+          "f1": 0.4615,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              303,
+              14
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "fold": 2,
+          "val_samples": 323,
+          "val_attacks": 6,
+          "val_flagged": 20
+        },
+        {
+          "precision": 0.2727,
+          "recall": 1.0,
+          "f1": 0.4286,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              299,
+              8
+            ],
+            [
+              0,
+              3
+            ]
+          ],
+          "fold": 3,
+          "val_samples": 310,
+          "val_attacks": 3,
+          "val_flagged": 11
+        },
+        {
+          "precision": 0.4545,
+          "recall": 1.0,
+          "f1": 0.625,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              279,
+              6
+            ],
+            [
+              0,
+              5
+            ]
+          ],
+          "fold": 4,
+          "val_samples": 290,
+          "val_attacks": 5,
+          "val_flagged": 11
+        },
+        {
+          "precision": 0.4615,
+          "recall": 1.0,
+          "f1": 0.6316,
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "confusion_matrix": [
+            [
+              267,
+              7
+            ],
+            [
+              0,
+              6
+            ]
+          ],
+          "fold": 5,
+          "val_samples": 280,
+          "val_attacks": 6,
+          "val_flagged": 13
+        }
+      ]
+    }
+  },
+  "mule_detection_grouped": {
+    "full_features": {
+      "feature_set": "full",
+      "inductive_subgraph": false,
+      "feature_count": 23,
+      "feature_columns": [
+        "in_tx_count",
+        "out_tx_count",
+        "total_in_amount",
+        "total_out_amount",
+        "in_out_ratio",
+        "net_flow_ratio",
+        "unique_in_counterparties",
+        "unique_out_counterparties",
+        "total_counterparties",
+        "fan_in_ratio",
+        "fan_out_ratio",
+        "velocity_per_day",
+        "rapid_pass_through_count",
+        "rapid_pass_through_ratio",
+        "min_pass_through_minutes",
+        "tx_burst_1h_max",
+        "circular_tx_count",
+        "circular_partner_count",
+        "new_beneficiary_in_count",
+        "avg_tx_amount",
+        "amount_cv",
+        "account_age_days",
+        "balance_to_outflow_ratio"
+      ],
+      "n_splits": 5,
+      "unique_groups": 174,
+      "mule_network_overlap_max": 0,
+      "user_overlap_max": 0,
+      "best_model_name": "Logistic Regression",
+      "folds_meta": [
+        {
+          "fold": 1,
+          "train_n": 177,
+          "val_n": 45,
+          "val_mules": 12,
+          "val_networks": [
+            "MNET-04",
+            "MNET-1024"
+          ]
+        },
+        {
+          "fold": 2,
+          "train_n": 176,
+          "val_n": 46,
+          "val_mules": 13,
+          "val_networks": [
+            "MNET-02",
+            "MNET-07"
+          ]
+        },
+        {
+          "fold": 3,
+          "train_n": 176,
+          "val_n": 46,
+          "val_mules": 14,
+          "val_networks": [
+            "MNET-01",
+            "MNET-06"
+          ]
+        },
+        {
+          "fold": 4,
+          "train_n": 177,
+          "val_n": 45,
+          "val_mules": 12,
+          "val_networks": [
+            "MNET-03",
+            "MNET-08"
+          ]
+        },
+        {
+          "fold": 5,
+          "train_n": 182,
+          "val_n": 40,
+          "val_mules": 6,
+          "val_networks": [
+            "MNET-05"
+          ]
+        }
+      ],
+      "models": [
+        {
+          "model_name": "Logistic Regression",
+          "oof_pooled": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                165,
+                0
+              ],
+              [
+                0,
+                57
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                33,
+                0
+              ],
+              [
+                0,
+                12
+              ]
+            ]
+          },
+          "cv_precision_mean": 1.0,
+          "cv_precision_std": 0.0,
+          "cv_recall_mean": 1.0,
+          "cv_recall_std": 0.0,
+          "cv_f1_mean": 1.0,
+          "cv_f1_std": 0.0,
+          "cv_roc_auc_mean": 1.0,
+          "cv_roc_auc_std": 0.0,
+          "is_selected": true
+        },
+        {
+          "model_name": "Random Forest",
+          "oof_pooled": {
+            "precision": 0.9825,
+            "recall": 0.9825,
+            "f1": 0.9825,
+            "roc_auc": 0.9997,
+            "pr_auc": 0.9991,
+            "confusion_matrix": [
+              [
+                164,
+                1
+              ],
+              [
+                1,
+                56
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                33,
+                0
+              ],
+              [
+                1,
+                11
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.9846,
+          "cv_precision_std": 0.0308,
+          "cv_recall_mean": 0.9833,
+          "cv_recall_std": 0.0333,
+          "cv_f1_mean": 0.9833,
+          "cv_f1_std": 0.0205,
+          "cv_roc_auc_mean": 1.0,
+          "cv_roc_auc_std": 0.0,
+          "is_selected": false
+        },
+        {
+          "model_name": "XGBoost",
+          "oof_pooled": {
+            "precision": 0.9016,
+            "recall": 0.9649,
+            "f1": 0.9322,
+            "roc_auc": 0.9963,
+            "pr_auc": 0.9897,
+            "confusion_matrix": [
+              [
+                159,
+                6
+              ],
+              [
+                2,
+                55
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                33,
+                0
+              ],
+              [
+                0,
+                12
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.9191,
+          "cv_precision_std": 0.1292,
+          "cv_recall_mean": 0.9667,
+          "cv_recall_std": 0.0667,
+          "cv_f1_mean": 0.9407,
+          "cv_f1_std": 0.101,
+          "cv_roc_auc_mean": 0.9889,
+          "cv_roc_auc_std": 0.0222,
+          "is_selected": false
+        }
+      ],
+      "shap_test_only_summary": {
+        "model_name": "Logistic Regression",
+        "explainer_type": "LinearExplainer",
+        "computed_on": "held_out_test_only",
+        "test_sample_count": 45,
+        "additivity_max_error": 4.441e-15,
+        "top_global_features": [
+          {
+            "feature": "rapid_pass_through_ratio",
+            "label": "Rapid pass-through ratio",
+            "mean_abs_shap": 0.82164
+          },
+          {
+            "feature": "account_age_days",
+            "label": "Account age (days)",
+            "mean_abs_shap": 0.61889
+          },
+          {
+            "feature": "total_counterparties",
+            "label": "Total unique counterparties",
+            "mean_abs_shap": 0.50308
+          },
+          {
+            "feature": "min_pass_through_minutes",
+            "label": "Fastest in->out delay (minutes)",
+            "mean_abs_shap": 0.49534
+          },
+          {
+            "feature": "new_beneficiary_in_count",
+            "label": "Newly added beneficiary links",
+            "mean_abs_shap": 0.46262
+          },
+          {
+            "feature": "fan_in_ratio",
+            "label": "Fan-in diversity ratio",
+            "mean_abs_shap": 0.43697
+          },
+          {
+            "feature": "rapid_pass_through_count",
+            "label": "Rapid in->out transfers (<=60m)",
+            "mean_abs_shap": 0.41581
+          },
+          {
+            "feature": "tx_burst_1h_max",
+            "label": "Max transactions in 1-hour window",
+            "mean_abs_shap": 0.40781
+          },
+          {
+            "feature": "circular_partner_count",
+            "label": "Accounts in circular transfer cycles",
+            "mean_abs_shap": 0.40107
+          },
+          {
+            "feature": "circular_tx_count",
+            "label": "Circular loop transfers (graph)",
+            "mean_abs_shap": 0.39352
+          }
+        ]
+      },
+      "shap_test_only_xgb_summary": {
+        "model_name": "XGBoost",
+        "explainer_type": "TreeExplainer",
+        "computed_on": "held_out_test_only",
+        "test_sample_count": 45,
+        "additivity_max_error": 3.579e-06,
+        "top_global_features": [
+          {
+            "feature": "rapid_pass_through_ratio",
+            "label": "Rapid pass-through ratio",
+            "mean_abs_shap": 1.57981
+          },
+          {
+            "feature": "total_counterparties",
+            "label": "Total unique counterparties",
+            "mean_abs_shap": 1.57921
+          },
+          {
+            "feature": "account_age_days",
+            "label": "Account age (days)",
+            "mean_abs_shap": 0.79847
+          },
+          {
+            "feature": "balance_to_outflow_ratio",
+            "label": "Balance vs total outflow ratio",
+            "mean_abs_shap": 0.74745
+          },
+          {
+            "feature": "new_beneficiary_in_count",
+            "label": "Newly added beneficiary links",
+            "mean_abs_shap": 0.39119
+          },
+          {
+            "feature": "min_pass_through_minutes",
+            "label": "Fastest in->out delay (minutes)",
+            "mean_abs_shap": 0.38632
+          },
+          {
+            "feature": "net_flow_ratio",
+            "label": "Net retained flow ratio",
+            "mean_abs_shap": 0.12508
+          },
+          {
+            "feature": "circular_partner_count",
+            "label": "Accounts in circular transfer cycles",
+            "mean_abs_shap": 0.11655
+          },
+          {
+            "feature": "total_out_amount",
+            "label": "Total outbound amount (INR)",
+            "mean_abs_shap": 0.10973
+          },
+          {
+            "feature": "out_tx_count",
+            "label": "Outbound transaction count",
+            "mean_abs_shap": 0.09006
+          }
+        ]
+      }
+    },
+    "behaviour_only": {
+      "feature_set": "behaviour_only",
+      "inductive_subgraph": false,
+      "feature_count": 21,
+      "feature_columns": [
+        "in_tx_count",
+        "out_tx_count",
+        "total_in_amount",
+        "total_out_amount",
+        "in_out_ratio",
+        "net_flow_ratio",
+        "unique_in_counterparties",
+        "unique_out_counterparties",
+        "total_counterparties",
+        "fan_in_ratio",
+        "fan_out_ratio",
+        "velocity_per_day",
+        "rapid_pass_through_count",
+        "rapid_pass_through_ratio",
+        "min_pass_through_minutes",
+        "tx_burst_1h_max",
+        "circular_tx_count",
+        "circular_partner_count",
+        "avg_tx_amount",
+        "amount_cv",
+        "balance_to_outflow_ratio"
+      ],
+      "n_splits": 5,
+      "unique_groups": 174,
+      "mule_network_overlap_max": 0,
+      "user_overlap_max": 0,
+      "best_model_name": "Logistic Regression",
+      "folds_meta": [
+        {
+          "fold": 1,
+          "train_n": 177,
+          "val_n": 45,
+          "val_mules": 12,
+          "val_networks": [
+            "MNET-04",
+            "MNET-1024"
+          ]
+        },
+        {
+          "fold": 2,
+          "train_n": 176,
+          "val_n": 46,
+          "val_mules": 13,
+          "val_networks": [
+            "MNET-02",
+            "MNET-07"
+          ]
+        },
+        {
+          "fold": 3,
+          "train_n": 176,
+          "val_n": 46,
+          "val_mules": 14,
+          "val_networks": [
+            "MNET-01",
+            "MNET-06"
+          ]
+        },
+        {
+          "fold": 4,
+          "train_n": 177,
+          "val_n": 45,
+          "val_mules": 12,
+          "val_networks": [
+            "MNET-03",
+            "MNET-08"
+          ]
+        },
+        {
+          "fold": 5,
+          "train_n": 182,
+          "val_n": 40,
+          "val_mules": 6,
+          "val_networks": [
+            "MNET-05"
+          ]
+        }
+      ],
+      "models": [
+        {
+          "model_name": "Logistic Regression",
+          "oof_pooled": {
+            "precision": 0.9828,
+            "recall": 1.0,
+            "f1": 0.9913,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                164,
+                1
+              ],
+              [
+                0,
+                57
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                33,
+                0
+              ],
+              [
+                0,
+                12
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.9714,
+          "cv_precision_std": 0.0572,
+          "cv_recall_mean": 1.0,
+          "cv_recall_std": 0.0,
+          "cv_f1_mean": 0.9846,
+          "cv_f1_std": 0.0308,
+          "cv_roc_auc_mean": 1.0,
+          "cv_roc_auc_std": 0.0,
+          "is_selected": true
+        },
+        {
+          "model_name": "Random Forest",
+          "oof_pooled": {
+            "precision": 0.9825,
+            "recall": 0.9825,
+            "f1": 0.9825,
+            "roc_auc": 0.9997,
+            "pr_auc": 0.9991,
+            "confusion_matrix": [
+              [
+                164,
+                1
+              ],
+              [
+                1,
+                56
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 1.0,
+            "recall": 0.9167,
+            "f1": 0.9565,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                33,
+                0
+              ],
+              [
+                1,
+                11
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.9846,
+          "cv_precision_std": 0.0308,
+          "cv_recall_mean": 0.9833,
+          "cv_recall_std": 0.0333,
+          "cv_f1_mean": 0.9833,
+          "cv_f1_std": 0.0205,
+          "cv_roc_auc_mean": 1.0,
+          "cv_roc_auc_std": 0.0,
+          "is_selected": false
+        },
+        {
+          "model_name": "XGBoost",
+          "oof_pooled": {
+            "precision": 0.8889,
+            "recall": 0.9825,
+            "f1": 0.9333,
+            "roc_auc": 0.995,
+            "pr_auc": 0.986,
+            "confusion_matrix": [
+              [
+                158,
+                7
+              ],
+              [
+                1,
+                56
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "pr_auc": 1.0,
+            "confusion_matrix": [
+              [
+                33,
+                0
+              ],
+              [
+                0,
+                12
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.8946,
+          "cv_precision_std": 0.1163,
+          "cv_recall_mean": 0.9833,
+          "cv_recall_std": 0.0333,
+          "cv_f1_mean": 0.9344,
+          "cv_f1_std": 0.0796,
+          "cv_roc_auc_mean": 0.9879,
+          "cv_roc_auc_std": 0.0242,
+          "is_selected": false
+        }
+      ],
+      "shap_test_only_summary": {
+        "model_name": "Logistic Regression",
+        "explainer_type": "LinearExplainer",
+        "computed_on": "held_out_test_only",
+        "test_sample_count": 45,
+        "additivity_max_error": 1.776e-15,
+        "top_global_features": [
+          {
+            "feature": "rapid_pass_through_ratio",
+            "label": "Rapid pass-through ratio",
+            "mean_abs_shap": 0.95719
+          },
+          {
+            "feature": "total_counterparties",
+            "label": "Total unique counterparties",
+            "mean_abs_shap": 0.61283
+          },
+          {
+            "feature": "rapid_pass_through_count",
+            "label": "Rapid in->out transfers (<=60m)",
+            "mean_abs_shap": 0.55461
+          },
+          {
+            "feature": "min_pass_through_minutes",
+            "label": "Fastest in->out delay (minutes)",
+            "mean_abs_shap": 0.53505
+          },
+          {
+            "feature": "tx_burst_1h_max",
+            "label": "Max transactions in 1-hour window",
+            "mean_abs_shap": 0.53487
+          },
+          {
+            "feature": "avg_tx_amount",
+            "label": "Average transaction amount (INR)",
+            "mean_abs_shap": 0.51557
+          },
+          {
+            "feature": "net_flow_ratio",
+            "label": "Net retained flow ratio",
+            "mean_abs_shap": 0.51151
+          },
+          {
+            "feature": "circular_partner_count",
+            "label": "Accounts in circular transfer cycles",
+            "mean_abs_shap": 0.50305
+          },
+          {
+            "feature": "fan_in_ratio",
+            "label": "Fan-in diversity ratio",
+            "mean_abs_shap": 0.49105
+          },
+          {
+            "feature": "circular_tx_count",
+            "label": "Circular loop transfers (graph)",
+            "mean_abs_shap": 0.45673
+          }
+        ]
+      },
+      "shap_test_only_xgb_summary": {
+        "model_name": "XGBoost",
+        "explainer_type": "TreeExplainer",
+        "computed_on": "held_out_test_only",
+        "test_sample_count": 45,
+        "additivity_max_error": 3.634e-06,
+        "top_global_features": [
+          {
+            "feature": "total_counterparties",
+            "label": "Total unique counterparties",
+            "mean_abs_shap": 1.88334
+          },
+          {
+            "feature": "rapid_pass_through_ratio",
+            "label": "Rapid pass-through ratio",
+            "mean_abs_shap": 1.48682
+          },
+          {
+            "feature": "balance_to_outflow_ratio",
+            "label": "Balance vs total outflow ratio",
+            "mean_abs_shap": 1.04486
+          },
+          {
+            "feature": "min_pass_through_minutes",
+            "label": "Fastest in->out delay (minutes)",
+            "mean_abs_shap": 0.50398
+          },
+          {
+            "feature": "circular_partner_count",
+            "label": "Accounts in circular transfer cycles",
+            "mean_abs_shap": 0.3991
+          },
+          {
+            "feature": "net_flow_ratio",
+            "label": "Net retained flow ratio",
+            "mean_abs_shap": 0.30559
+          },
+          {
+            "feature": "out_tx_count",
+            "label": "Outbound transaction count",
+            "mean_abs_shap": 0.16428
+          },
+          {
+            "feature": "amount_cv",
+            "label": "Transaction amount volatility (CV)",
+            "mean_abs_shap": 0.11875
+          },
+          {
+            "feature": "total_out_amount",
+            "label": "Total outbound amount (INR)",
+            "mean_abs_shap": 0.10138
+          },
+          {
+            "feature": "in_out_ratio",
+            "label": "Inbound/outbound amount ratio",
+            "mean_abs_shap": 0.07734
+          }
+        ]
+      }
+    },
+    "behaviour_only_inductive_subgraph": {
+      "feature_set": "behaviour_only",
+      "inductive_subgraph": true,
+      "feature_count": 21,
+      "feature_columns": [
+        "in_tx_count",
+        "out_tx_count",
+        "total_in_amount",
+        "total_out_amount",
+        "in_out_ratio",
+        "net_flow_ratio",
+        "unique_in_counterparties",
+        "unique_out_counterparties",
+        "total_counterparties",
+        "fan_in_ratio",
+        "fan_out_ratio",
+        "velocity_per_day",
+        "rapid_pass_through_count",
+        "rapid_pass_through_ratio",
+        "min_pass_through_minutes",
+        "tx_burst_1h_max",
+        "circular_tx_count",
+        "circular_partner_count",
+        "avg_tx_amount",
+        "amount_cv",
+        "balance_to_outflow_ratio"
+      ],
+      "n_splits": 5,
+      "unique_groups": 174,
+      "mule_network_overlap_max": 0,
+      "user_overlap_max": 0,
+      "best_model_name": "Logistic Regression",
+      "folds_meta": [
+        {
+          "fold": 1,
+          "train_n": 177,
+          "val_n": 45,
+          "val_mules": 12,
+          "val_networks": [
+            "MNET-04",
+            "MNET-1024"
+          ]
+        },
+        {
+          "fold": 2,
+          "train_n": 176,
+          "val_n": 46,
+          "val_mules": 13,
+          "val_networks": [
+            "MNET-02",
+            "MNET-07"
+          ]
+        },
+        {
+          "fold": 3,
+          "train_n": 176,
+          "val_n": 46,
+          "val_mules": 14,
+          "val_networks": [
+            "MNET-01",
+            "MNET-06"
+          ]
+        },
+        {
+          "fold": 4,
+          "train_n": 177,
+          "val_n": 45,
+          "val_mules": 12,
+          "val_networks": [
+            "MNET-03",
+            "MNET-08"
+          ]
+        },
+        {
+          "fold": 5,
+          "train_n": 182,
+          "val_n": 40,
+          "val_mules": 6,
+          "val_networks": [
+            "MNET-05"
+          ]
+        }
+      ],
+      "models": [
+        {
+          "model_name": "Logistic Regression",
+          "oof_pooled": {
+            "precision": 0.4775,
+            "recall": 0.9298,
+            "f1": 0.631,
+            "roc_auc": 0.9093,
+            "pr_auc": 0.8335,
+            "confusion_matrix": [
+              [
+                107,
+                58
+              ],
+              [
+                4,
+                53
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 0.4138,
+            "recall": 1.0,
+            "f1": 0.5854,
+            "roc_auc": 0.9697,
+            "pr_auc": 0.94,
+            "confusion_matrix": [
+              [
+                16,
+                17
+              ],
+              [
+                0,
+                12
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.476,
+          "cv_precision_std": 0.0682,
+          "cv_recall_mean": 0.9418,
+          "cv_recall_std": 0.0835,
+          "cv_f1_mean": 0.6262,
+          "cv_f1_std": 0.0553,
+          "cv_roc_auc_mean": 0.9257,
+          "cv_roc_auc_std": 0.0522,
+          "is_selected": true
+        },
+        {
+          "model_name": "Random Forest",
+          "oof_pooled": {
+            "precision": 0.4044,
+            "recall": 0.9649,
+            "f1": 0.5699,
+            "roc_auc": 0.9358,
+            "pr_auc": 0.8729,
+            "confusion_matrix": [
+              [
+                84,
+                81
+              ],
+              [
+                2,
+                55
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 0.5,
+            "recall": 0.9167,
+            "f1": 0.6471,
+            "roc_auc": 0.9495,
+            "pr_auc": 0.9093,
+            "confusion_matrix": [
+              [
+                22,
+                11
+              ],
+              [
+                1,
+                11
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.4067,
+          "cv_precision_std": 0.0827,
+          "cv_recall_mean": 0.968,
+          "cv_recall_std": 0.0393,
+          "cv_f1_mean": 0.5667,
+          "cv_f1_std": 0.0801,
+          "cv_roc_auc_mean": 0.9478,
+          "cv_roc_auc_std": 0.0288,
+          "is_selected": false
+        },
+        {
+          "model_name": "XGBoost",
+          "oof_pooled": {
+            "precision": 0.3851,
+            "recall": 1.0,
+            "f1": 0.5561,
+            "roc_auc": 0.9746,
+            "pr_auc": 0.9555,
+            "confusion_matrix": [
+              [
+                74,
+                91
+              ],
+              [
+                0,
+                57
+              ]
+            ]
+          },
+          "holdout_fold1": {
+            "precision": 0.5217,
+            "recall": 1.0,
+            "f1": 0.6857,
+            "roc_auc": 0.9684,
+            "pr_auc": 0.9322,
+            "confusion_matrix": [
+              [
+                22,
+                11
+              ],
+              [
+                0,
+                12
+              ]
+            ]
+          },
+          "cv_precision_mean": 0.3923,
+          "cv_precision_std": 0.1032,
+          "cv_recall_mean": 1.0,
+          "cv_recall_std": 0.0,
+          "cv_f1_mean": 0.5557,
+          "cv_f1_std": 0.1066,
+          "cv_roc_auc_mean": 0.9766,
+          "cv_roc_auc_std": 0.0228,
+          "is_selected": false
+        }
+      ],
+      "shap_test_only_summary": {
+        "model_name": "Logistic Regression",
+        "explainer_type": "LinearExplainer",
+        "computed_on": "held_out_test_only",
+        "test_sample_count": 45,
+        "additivity_max_error": 2.22e-15,
+        "top_global_features": [
+          {
+            "feature": "fan_in_ratio",
+            "label": "Fan-in diversity ratio",
+            "mean_abs_shap": 1.45393
+          },
+          {
+            "feature": "total_counterparties",
+            "label": "Total unique counterparties",
+            "mean_abs_shap": 1.40347
+          },
+          {
+            "feature": "avg_tx_amount",
+            "label": "Average transaction amount (INR)",
+            "mean_abs_shap": 0.86678
+          },
+          {
+            "feature": "rapid_pass_through_ratio",
+            "label": "Rapid pass-through ratio",
+            "mean_abs_shap": 0.83701
+          },
+          {
+            "feature": "unique_out_counterparties",
+            "label": "Unique outbound receivers (fan-out)",
+            "mean_abs_shap": 0.75519
+          },
+          {
+            "feature": "tx_burst_1h_max",
+            "label": "Max transactions in 1-hour window",
+            "mean_abs_shap": 0.72654
+          },
+          {
+            "feature": "out_tx_count",
+            "label": "Outbound transaction count",
+            "mean_abs_shap": 0.67509
+          },
+          {
+            "feature": "rapid_pass_through_count",
+            "label": "Rapid in->out transfers (<=60m)",
+            "mean_abs_shap": 0.54828
+          },
+          {
+            "feature": "net_flow_ratio",
+            "label": "Net retained flow ratio",
+            "mean_abs_shap": 0.54009
+          },
+          {
+            "feature": "balance_to_outflow_ratio",
+            "label": "Balance vs total outflow ratio",
+            "mean_abs_shap": 0.42796
+          }
+        ]
+      },
+      "shap_test_only_xgb_summary": {
+        "model_name": "XGBoost",
+        "explainer_type": "TreeExplainer",
+        "computed_on": "held_out_test_only",
+        "test_sample_count": 45,
+        "additivity_max_error": 3.951e-06,
+        "top_global_features": [
+          {
+            "feature": "total_counterparties",
+            "label": "Total unique counterparties",
+            "mean_abs_shap": 2.54639
+          },
+          {
+            "feature": "balance_to_outflow_ratio",
+            "label": "Balance vs total outflow ratio",
+            "mean_abs_shap": 2.27397
+          },
+          {
+            "feature": "net_flow_ratio",
+            "label": "Net retained flow ratio",
+            "mean_abs_shap": 0.53983
+          },
+          {
+            "feature": "rapid_pass_through_ratio",
+            "label": "Rapid pass-through ratio",
+            "mean_abs_shap": 0.44725
+          },
+          {
+            "feature": "min_pass_through_minutes",
+            "label": "Fastest in->out delay (minutes)",
+            "mean_abs_shap": 0.38459
+          },
+          {
+            "feature": "amount_cv",
+            "label": "Transaction amount volatility (CV)",
+            "mean_abs_shap": 0.23673
+          },
+          {
+            "feature": "avg_tx_amount",
+            "label": "Average transaction amount (INR)",
+            "mean_abs_shap": 0.13361
+          },
+          {
+            "feature": "out_tx_count",
+            "label": "Outbound transaction count",
+            "mean_abs_shap": 0.11612
+          },
+          {
+            "feature": "in_out_ratio",
+            "label": "Inbound/outbound amount ratio",
+            "mean_abs_shap": 0.10388
+          },
+          {
+            "feature": "velocity_per_day",
+            "label": "Transactions per active day",
+            "mean_abs_shap": 0.05954
+          }
+        ]
+      }
+    }
+  }
+}

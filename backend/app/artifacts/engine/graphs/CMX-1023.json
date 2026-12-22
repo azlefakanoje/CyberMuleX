@@ -1,0 +1,459 @@
+{
+  "case_id": "CMX-1023",
+  "elements": {
+    "nodes": [
+      {
+        "data": {
+          "id": "USER:USR-049",
+          "node_type": "User",
+          "label": "Tanvi Rao",
+          "entity_id": "USR-049",
+          "city": "Delhi",
+          "country": "IN",
+          "kyc_tier": "FULL",
+          "is_victim": true
+        }
+      },
+      {
+        "data": {
+          "id": "ACC:ACC-049",
+          "node_type": "Account",
+          "label": "ACC-049",
+          "entity_id": "ACC-049",
+          "owner_user_id": "USR-049",
+          "account_type": "SAVINGS",
+          "home_city": "Delhi",
+          "mule_probability": 0.0438,
+          "is_primary": true,
+          "is_suspect_mule": false,
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "ACC:ACC-M041",
+          "node_type": "Account",
+          "label": "ACC-M041",
+          "entity_id": "ACC-M041",
+          "owner_user_id": "USR-M041",
+          "account_type": "CURRENT",
+          "home_city": "Pune",
+          "mule_probability": 0.9938,
+          "is_primary": false,
+          "is_suspect_mule": true,
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "ACC:ACC-M043",
+          "node_type": "Account",
+          "label": "ACC-M043",
+          "entity_id": "ACC-M043",
+          "owner_user_id": "USR-M043",
+          "account_type": "CURRENT",
+          "home_city": "Pune",
+          "mule_probability": 0.9924,
+          "is_primary": false,
+          "is_suspect_mule": true,
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "ACC:ACC-M045",
+          "node_type": "Account",
+          "label": "ACC-M045",
+          "entity_id": "ACC-M045",
+          "owner_user_id": "USR-M045",
+          "account_type": "CURRENT",
+          "home_city": "Pune",
+          "mule_probability": 0.8233,
+          "is_primary": false,
+          "is_suspect_mule": true,
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "ACC:ACC-M046",
+          "node_type": "Account",
+          "label": "ACC-M046",
+          "entity_id": "ACC-M046",
+          "owner_user_id": "USR-M046",
+          "account_type": "CURRENT",
+          "home_city": "Pune",
+          "mule_probability": 0.9739,
+          "is_primary": false,
+          "is_suspect_mule": true,
+          "status": "ACTIVE"
+        }
+      },
+      {
+        "data": {
+          "id": "DEV:DEV-0247",
+          "node_type": "Device",
+          "label": "DEV-0247",
+          "entity_id": "DEV-0247",
+          "os": "Linux Desktop",
+          "browser": "Chrome 131",
+          "is_trusted": false,
+          "first_seen_at": "2026-12-08T03:36:00"
+        }
+      },
+      {
+        "data": {
+          "id": "IP:106.224.106.92",
+          "node_type": "IP",
+          "label": "106.224.106.92",
+          "entity_id": "106.224.106.92",
+          "city": "Jaipur",
+          "country": "IN",
+          "asn": "AS24560",
+          "is_vpn_or_proxy": true,
+          "ip_reputation_score": 0.369
+        }
+      },
+      {
+        "data": {
+          "id": "BEN:BEN-0059",
+          "node_type": "Beneficiary",
+          "label": "Shreya Sharma",
+          "entity_id": "BEN-0059",
+          "bank_name": "ICICI Bank",
+          "target_account_id": "ACC-M046",
+          "is_newly_added": true,
+          "added_at": "2026-12-08T03:41:00"
+        }
+      },
+      {
+        "data": {
+          "id": "BEN:BEN-0060",
+          "node_type": "Beneficiary",
+          "label": "Kavita Sawant",
+          "entity_id": "BEN-0060",
+          "bank_name": "State Bank of India",
+          "target_account_id": "ACC-M041",
+          "is_newly_added": true,
+          "added_at": "2026-12-08T03:42:00"
+        }
+      },
+      {
+        "data": {
+          "id": "TX:TXN-01866",
+          "node_type": "Transaction",
+          "label": "Rs 46,639",
+          "entity_id": "TXN-01866",
+          "amount": 46638.91,
+          "currency": "INR",
+          "channel": "UPI",
+          "sender_account_id": "ACC-049",
+          "receiver_account_id": "ACC-M046",
+          "hop_number": 1,
+          "timestamp": "2026-12-08T03:43:00"
+        }
+      },
+      {
+        "data": {
+          "id": "TX:TXN-01868",
+          "node_type": "Transaction",
+          "label": "Rs 65,504",
+          "entity_id": "TXN-01868",
+          "amount": 65504.41,
+          "currency": "INR",
+          "channel": "NEFT",
+          "sender_account_id": "ACC-049",
+          "receiver_account_id": "ACC-M041",
+          "hop_number": 1,
+          "timestamp": "2026-12-08T03:44:00"
+        }
+      },
+      {
+        "data": {
+          "id": "TX:TXN-01867",
+          "node_type": "Transaction",
+          "label": "Rs 39,741",
+          "entity_id": "TXN-01867",
+          "amount": 39740.6,
+          "currency": "INR",
+          "channel": "IMPS",
+          "sender_account_id": "ACC-M046",
+          "receiver_account_id": "ACC-M045",
+          "hop_number": 2,
+          "timestamp": "2026-12-08T04:35:00"
+        }
+      },
+      {
+        "data": {
+          "id": "TX:TXN-01869",
+          "node_type": "Transaction",
+          "label": "Rs 57,039",
+          "entity_id": "TXN-01869",
+          "amount": 57039.18,
+          "currency": "INR",
+          "channel": "UPI",
+          "sender_account_id": "ACC-M041",
+          "receiver_account_id": "ACC-M043",
+          "hop_number": 2,
+          "timestamp": "2026-12-08T06:30:00"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "data": {
+          "id": "OWNS:USR-049->ACC-049",
+          "source": "USER:USR-049",
+          "target": "ACC:ACC-049",
+          "relation": "OWNS",
+          "evidence_id": "ACC-049",
+          "timestamp": "2021-05-30T23:59:00"
+        }
+      },
+      {
+        "data": {
+          "id": "LOGIN_DEV:LGN-01483",
+          "source": "USER:USR-049",
+          "target": "DEV:DEV-0247",
+          "relation": "LOGGED_IN_FROM_DEVICE",
+          "evidence_id": "LGN-01483",
+          "timestamp": "2026-12-08T03:36:00",
+          "anomaly_score": 91.27,
+          "is_anomaly_flag": true
+        }
+      },
+      {
+        "data": {
+          "id": "ADD_BEN:BEN-0059",
+          "source": "ACC:ACC-049",
+          "target": "BEN:BEN-0059",
+          "relation": "ADDED_BENEFICIARY",
+          "evidence_id": "BEN-0059",
+          "timestamp": "2026-12-08T03:41:00"
+        }
+      },
+      {
+        "data": {
+          "id": "ADD_BEN:BEN-0060",
+          "source": "ACC:ACC-049",
+          "target": "BEN:BEN-0060",
+          "relation": "ADDED_BENEFICIARY",
+          "evidence_id": "BEN-0060",
+          "timestamp": "2026-12-08T03:42:00"
+        }
+      },
+      {
+        "data": {
+          "id": "SENT:TXN-01866",
+          "source": "ACC:ACC-049",
+          "target": "TX:TXN-01866",
+          "relation": "SENT_TX",
+          "evidence_id": "TXN-01866",
+          "timestamp": "2026-12-08T03:43:00",
+          "amount": 46638.91,
+          "channel": "UPI"
+        }
+      },
+      {
+        "data": {
+          "id": "SENT:TXN-01868",
+          "source": "ACC:ACC-049",
+          "target": "TX:TXN-01868",
+          "relation": "SENT_TX",
+          "evidence_id": "TXN-01868",
+          "timestamp": "2026-12-08T03:44:00",
+          "amount": 65504.41,
+          "channel": "NEFT"
+        }
+      },
+      {
+        "data": {
+          "id": "SENT:TXN-01869",
+          "source": "ACC:ACC-M041",
+          "target": "TX:TXN-01869",
+          "relation": "SENT_TX",
+          "evidence_id": "TXN-01869",
+          "timestamp": "2026-12-08T06:30:00",
+          "amount": 57039.18,
+          "channel": "UPI"
+        }
+      },
+      {
+        "data": {
+          "id": "SENT:TXN-01867",
+          "source": "ACC:ACC-M046",
+          "target": "TX:TXN-01867",
+          "relation": "SENT_TX",
+          "evidence_id": "TXN-01867",
+          "timestamp": "2026-12-08T04:35:00",
+          "amount": 39740.6,
+          "channel": "IMPS"
+        }
+      },
+      {
+        "data": {
+          "id": "LOGIN_IP:LGN-01483",
+          "source": "DEV:DEV-0247",
+          "target": "IP:106.224.106.92",
+          "relation": "USED_IP",
+          "evidence_id": "LGN-01483",
+          "timestamp": "2026-12-08T03:36:00",
+          "location": "Jaipur, IN"
+        }
+      },
+      {
+        "data": {
+          "id": "DEV_TX:TXN-01866",
+          "source": "DEV:DEV-0247",
+          "target": "TX:TXN-01866",
+          "relation": "DEVICE_INITIATED",
+          "evidence_id": "TXN-01866",
+          "timestamp": "2026-12-08T03:43:00"
+        }
+      },
+      {
+        "data": {
+          "id": "DEV_TX:TXN-01868",
+          "source": "DEV:DEV-0247",
+          "target": "TX:TXN-01868",
+          "relation": "DEVICE_INITIATED",
+          "evidence_id": "TXN-01868",
+          "timestamp": "2026-12-08T03:44:00"
+        }
+      },
+      {
+        "data": {
+          "id": "IP_ACCESS:LGN-01483",
+          "source": "IP:106.224.106.92",
+          "target": "ACC:ACC-049",
+          "relation": "ACCESSED_ACCOUNT",
+          "evidence_id": "LGN-01483",
+          "timestamp": "2026-12-08T03:36:00",
+          "mfa_used": false,
+          "failed_attempts_before": 0
+        }
+      },
+      {
+        "data": {
+          "id": "IP_TX:TXN-01866",
+          "source": "IP:106.224.106.92",
+          "target": "TX:TXN-01866",
+          "relation": "IP_INITIATED",
+          "evidence_id": "TXN-01866",
+          "timestamp": "2026-12-08T03:43:00"
+        }
+      },
+      {
+        "data": {
+          "id": "IP_TX:TXN-01868",
+          "source": "IP:106.224.106.92",
+          "target": "TX:TXN-01868",
+          "relation": "IP_INITIATED",
+          "evidence_id": "TXN-01868",
+          "timestamp": "2026-12-08T03:44:00"
+        }
+      },
+      {
+        "data": {
+          "id": "BEN_TARGET:BEN-0059",
+          "source": "BEN:BEN-0059",
+          "target": "ACC:ACC-M046",
+          "relation": "POINTS_TO",
+          "evidence_id": "BEN-0059",
+          "timestamp": "2026-12-08T03:41:00"
+        }
+      },
+      {
+        "data": {
+          "id": "BEN_TARGET:BEN-0060",
+          "source": "BEN:BEN-0060",
+          "target": "ACC:ACC-M041",
+          "relation": "POINTS_TO",
+          "evidence_id": "BEN-0060",
+          "timestamp": "2026-12-08T03:42:00"
+        }
+      },
+      {
+        "data": {
+          "id": "RECV:TXN-01866",
+          "source": "TX:TXN-01866",
+          "target": "ACC:ACC-M046",
+          "relation": "RECEIVED_TX",
+          "evidence_id": "TXN-01866",
+          "timestamp": "2026-12-08T03:43:00",
+          "amount": 46638.91,
+          "channel": "UPI"
+        }
+      },
+      {
+        "data": {
+          "id": "RECV:TXN-01868",
+          "source": "TX:TXN-01868",
+          "target": "ACC:ACC-M041",
+          "relation": "RECEIVED_TX",
+          "evidence_id": "TXN-01868",
+          "timestamp": "2026-12-08T03:44:00",
+          "amount": 65504.41,
+          "channel": "NEFT"
+        }
+      },
+      {
+        "data": {
+          "id": "RECV:TXN-01867",
+          "source": "TX:TXN-01867",
+          "target": "ACC:ACC-M045",
+          "relation": "RECEIVED_TX",
+          "evidence_id": "TXN-01867",
+          "timestamp": "2026-12-08T04:35:00",
+          "amount": 39740.6,
+          "channel": "IMPS"
+        }
+      },
+      {
+        "data": {
+          "id": "RECV:TXN-01869",
+          "source": "TX:TXN-01869",
+          "target": "ACC:ACC-M043",
+          "relation": "RECEIVED_TX",
+          "evidence_id": "TXN-01869",
+          "timestamp": "2026-12-08T06:30:00",
+          "amount": 57039.18,
+          "channel": "UPI"
+        }
+      }
+    ]
+  },
+  "metrics": {
+    "case_id": "CMX-1023",
+    "node_count": 14,
+    "edge_count": 20,
+    "node_type_counts": {
+      "User": 1,
+      "Account": 5,
+      "Device": 1,
+      "IP": 1,
+      "Beneficiary": 2,
+      "Transaction": 4
+    },
+    "linked_counterparty_count": 4,
+    "linked_counterparties": [
+      "ACC-M041",
+      "ACC-M043",
+      "ACC-M045",
+      "ACC-M046"
+    ],
+    "suspect_mule_count": 4,
+    "suspect_mule_accounts": [
+      "ACC-M041",
+      "ACC-M043",
+      "ACC-M045",
+      "ACC-M046"
+    ],
+    "direct_fan_out_from_primary": 2,
+    "max_hop_depth": 2,
+    "circular_cycle_count": 0,
+    "circular_cycles": [],
+    "circular_accounts": [],
+    "missing_references": []
+  }
+}

@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Environment
+.env
+
+# SQLite databases & generated ML artifacts
+*.db
+*.sqlite
+*.sqlite3
+backend/app/artifacts/models/*.joblib
+backend/app/artifacts/data/*.csv
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/

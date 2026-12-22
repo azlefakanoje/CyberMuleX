@@ -1,0 +1,141 @@
+/*
+ * CyberMule X design tokens — "plum noir" identity.
+ *
+ * Layer 1 (--palette-*) holds the raw brand colours and is the only place hex values for the
+ * identity appear. Layer 2 (--color-*, --surface-*, --shadow-*, …) maps them to semantic roles;
+ * components and future screens (dashboard, cases, timeline, graph) must use layer 2 only.
+ */
+:root {
+  color-scheme: dark;
+
+  /* ------------------------------------------------------------ palette */
+  --palette-ink: #0b090d;        /* deep background */
+  --palette-night: #171219;      /* secondary background */
+  --palette-plum: #29202b;       /* card background */
+  --palette-mauve: #493449;      /* muted mauve */
+  --palette-dusk: #98739a;       /* dusty purple */
+  --palette-lavender: #c99bcb;   /* soft lavender */
+  --palette-mist: #e9dceb;       /* pale lavender */
+  --palette-text: #f5f0f5;       /* primary text */
+  --palette-text-dim: #8b858e;   /* secondary text */
+
+  /* ------------------------------------------------------------ surfaces */
+  --color-bg: var(--palette-ink);
+  --color-bg-elevated: var(--palette-night);
+  --color-surface-solid: var(--palette-plum);
+  --color-surface: rgb(41 32 43 / 0.55);          /* glass card (plum) */
+  --color-surface-raised: rgb(73 52 73 / 0.34);   /* chips, secondary buttons (mauve) */
+  --color-surface-hover: rgb(73 52 73 / 0.55);
+  --color-surface-sunken: rgb(11 9 13 / 0.55);    /* fields inside cards */
+  --glass-blur: 18px;
+  --glass-highlight: linear-gradient(180deg, rgb(233 220 235 / 0.055), rgb(233 220 235 / 0) 42%);
+
+  /* ------------------------------------------------------------ lines */
+  --color-border: rgb(233 220 235 / 0.08);
+  --color-border-strong: rgb(233 220 235 / 0.15);
+  --color-border-accent: rgb(201 155 203 / 0.42);
+  --color-divider: rgb(233 220 235 / 0.06);
+
+  /* ------------------------------------------------------------ text */
+  --color-text: var(--palette-text);
+  --color-text-soft: #c9bfcb;                     /* body copy on glass, between primary and secondary */
+  --color-text-secondary: var(--palette-text-dim);
+  --color-text-muted: var(--palette-text-dim);
+  --color-text-on-accent: #1a121b;
+
+  /* ------------------------------------------------------------ accents */
+  --color-accent: var(--palette-lavender);
+  --color-accent-strong: var(--palette-mist);
+  --color-accent-muted: var(--palette-dusk);
+  --color-accent-soft: rgb(201 155 203 / 0.13);
+  --gradient-accent: linear-gradient(135deg, var(--palette-mist) 0%, var(--palette-lavender) 58%, var(--palette-dusk) 100%);
+  --gradient-accent-text: linear-gradient(100deg, var(--palette-mist) 0%, var(--palette-lavender) 65%, #dba5c8 100%);
+  --gradient-hairline: linear-gradient(90deg, transparent, rgb(201 155 203 / 0.45), transparent);
+
+  /* ------------------------------------------------------------ ambient lighting (decorative only) */
+  --ambient-plum: rgb(152 115 154 / 0.2);
+  --ambient-rose: rgb(214 128 170 / 0.12);
+  --ambient-lavender: rgb(201 155 203 / 0.1);
+
+  /* ------------------------------------------------------------ severity (data meaning, not brand) */
+  --sev-critical: #f0668a;
+  --sev-high: #f0a467;
+  --sev-medium: #e5c76f;
+  --sev-low: #72cfa9;
+  --sev-info: #a79eb0;
+
+  /* ------------------------------------------------------------ response tiers (recommended action) */
+  --tier-monitor: #72cfa9;
+  --tier-verify: #8fb3e8;
+  --tier-stepup: #e5c76f;
+  --tier-hold: #f0a467;
+  --tier-block: #f0668a;
+  --tier-unknown: var(--sev-info);
+
+  /* ------------------------------------------------------------ status */
+  --color-ok: var(--sev-low);
+  --color-warn: var(--sev-medium);
+  --color-danger: var(--sev-critical);
+
+  /* ------------------------------------------------------------ typography (system fonts, no downloads) */
+  --font-sans: "Inter", "SF Pro Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter Display", "SF Pro Display", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  --leading-tight: 1.2;
+  --leading-normal: 1.55;
+  --tracking-tight: -0.025em;
+  --tracking-caps: 0.12em;
+
+  /* ------------------------------------------------------------ spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ------------------------------------------------------------ shape & depth */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-card:
+    inset 0 1px 0 rgb(245 240 245 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 24px 48px -28px rgb(0 0 0 / 0.85);
+  --shadow-card-hover:
+    inset 0 1px 0 rgb(245 240 245 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.35),
+    0 30px 60px -30px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(201 155 203 / 0.07);
+  --shadow-accent: 0 10px 28px -14px rgb(201 155 203 / 0.5);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px rgb(201 155 203 / 0.75);
+
+  /* ------------------------------------------------------------ motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 560ms;
+  --duration-ambient: 36s;
+  --stagger-step: 70ms;
+  --transition-fast: var(--duration-fast) var(--ease-out);
+
+  /* ------------------------------------------------------------ layout */
+  --sidebar-width: 264px;
+  --topbar-height: 68px;
+  --content-max: 1440px;
+}

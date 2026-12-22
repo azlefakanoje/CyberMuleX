@@ -1,0 +1,181 @@
+{
+  "seed": 42,
+  "trained_at": "2026-12-21T12:21:55.785359",
+  "best_mule_model": "Logistic Regression",
+  "shap_explainer": "LinearExplainer",
+  "anomaly_detection": {
+    "model_name": "Isolation Forest",
+    "run_type": "anomaly_detection",
+    "contamination": 0.04,
+    "total_logins": 1493,
+    "flagged_anomalies": 60,
+    "true_attack_logins": 25,
+    "precision": 0.4167,
+    "recall": 1.0,
+    "f1": 0.5882,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "confusion_matrix": [
+      [
+        1433,
+        35
+      ],
+      [
+        0,
+        25
+      ]
+    ],
+    "feature_columns": [
+      "hour_sin",
+      "hour_cos",
+      "is_off_hour",
+      "is_new_device",
+      "is_unknown_ip",
+      "is_unusual_location",
+      "is_vpn_or_proxy",
+      "ip_reputation_score",
+      "mfa_missing",
+      "failed_attempts_before",
+      "tx_amount_after_2h",
+      "amount_to_avg_ratio"
+    ]
+  },
+  "mule_models": [
+    {
+      "model_name": "Logistic Regression",
+      "run_type": "mule_detection",
+      "train_samples": 155,
+      "test_samples": 67,
+      "test_positive_count": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          50,
+          0
+        ],
+        [
+          0,
+          17
+        ]
+      ],
+      "threshold": 0.5,
+      "cv_precision_mean": 1.0,
+      "cv_recall_mean": 0.9833,
+      "cv_f1_mean": 0.9913,
+      "cv_roc_auc_mean": 0.9995,
+      "is_selected": true
+    },
+    {
+      "model_name": "Random Forest",
+      "run_type": "mule_detection",
+      "train_samples": 155,
+      "test_samples": 67,
+      "test_positive_count": 17,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          50,
+          0
+        ],
+        [
+          0,
+          17
+        ]
+      ],
+      "threshold": 0.5,
+      "cv_precision_mean": 1.0,
+      "cv_recall_mean": 0.9667,
+      "cv_f1_mean": 0.9818,
+      "cv_roc_auc_mean": 0.9995,
+      "is_selected": false
+    },
+    {
+      "model_name": "XGBoost",
+      "run_type": "mule_detection",
+      "train_samples": 155,
+      "test_samples": 67,
+      "test_positive_count": 17,
+      "precision": 0.8947,
+      "recall": 1.0,
+      "f1": 0.9444,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          48,
+          2
+        ],
+        [
+          0,
+          17
+        ]
+      ],
+      "threshold": 0.5,
+      "cv_precision_mean": 0.9485,
+      "cv_recall_mean": 0.9485,
+      "cv_f1_mean": 0.947,
+      "cv_roc_auc_mean": 0.9963,
+      "is_selected": false
+    }
+  ],
+  "top_global_shap_features": [
+    {
+      "feature": "rapid_pass_through_ratio",
+      "label": "Rapid pass-through ratio",
+      "mean_abs_shap": 0.80731
+    },
+    {
+      "feature": "account_age_days",
+      "label": "Account age (days)",
+      "mean_abs_shap": 0.5826
+    },
+    {
+      "feature": "new_beneficiary_in_count",
+      "label": "Newly added beneficiary links",
+      "mean_abs_shap": 0.50964
+    },
+    {
+      "feature": "total_counterparties",
+      "label": "Total unique counterparties",
+      "mean_abs_shap": 0.48103
+    },
+    {
+      "feature": "rapid_pass_through_count",
+      "label": "Rapid in->out transfers (<=60m)",
+      "mean_abs_shap": 0.45831
+    },
+    {
+      "feature": "net_flow_ratio",
+      "label": "Net retained flow ratio",
+      "mean_abs_shap": 0.42538
+    },
+    {
+      "feature": "tx_burst_1h_max",
+      "label": "Max transactions in 1-hour window",
+      "mean_abs_shap": 0.41158
+    },
+    {
+      "feature": "circular_partner_count",
+      "label": "Accounts in circular transfer cycles",
+      "mean_abs_shap": 0.40251
+    },
+    {
+      "feature": "fan_in_ratio",
+      "label": "Fan-in diversity ratio",
+      "mean_abs_shap": 0.33699
+    },
+    {
+      "feature": "min_pass_through_minutes",
+      "label": "Fastest in->out delay (minutes)",
+      "mean_abs_shap": 0.33554
+    }
+  ]
+}

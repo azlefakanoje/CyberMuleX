@@ -1,0 +1,2018 @@
+{
+  "model_name": "Logistic Regression",
+  "explainer_type": "LinearExplainer",
+  "computed_on": "held_out_test_only",
+  "test_sample_count": 45,
+  "feature_count": 23,
+  "base_value": -2.56491,
+  "additivity_max_error": 4.441e-15,
+  "global_importance": [
+    {
+      "feature": "rapid_pass_through_ratio",
+      "label": "Rapid pass-through ratio",
+      "mean_abs_shap": 0.82164
+    },
+    {
+      "feature": "account_age_days",
+      "label": "Account age (days)",
+      "mean_abs_shap": 0.61889
+    },
+    {
+      "feature": "total_counterparties",
+      "label": "Total unique counterparties",
+      "mean_abs_shap": 0.50308
+    },
+    {
+      "feature": "min_pass_through_minutes",
+      "label": "Fastest in->out delay (minutes)",
+      "mean_abs_shap": 0.49534
+    },
+    {
+      "feature": "new_beneficiary_in_count",
+      "label": "Newly added beneficiary links",
+      "mean_abs_shap": 0.46262
+    },
+    {
+      "feature": "fan_in_ratio",
+      "label": "Fan-in diversity ratio",
+      "mean_abs_shap": 0.43697
+    },
+    {
+      "feature": "rapid_pass_through_count",
+      "label": "Rapid in->out transfers (<=60m)",
+      "mean_abs_shap": 0.41581
+    },
+    {
+      "feature": "tx_burst_1h_max",
+      "label": "Max transactions in 1-hour window",
+      "mean_abs_shap": 0.40781
+    },
+    {
+      "feature": "circular_partner_count",
+      "label": "Accounts in circular transfer cycles",
+      "mean_abs_shap": 0.40107
+    },
+    {
+      "feature": "circular_tx_count",
+      "label": "Circular loop transfers (graph)",
+      "mean_abs_shap": 0.39352
+    },
+    {
+      "feature": "net_flow_ratio",
+      "label": "Net retained flow ratio",
+      "mean_abs_shap": 0.38586
+    },
+    {
+      "feature": "out_tx_count",
+      "label": "Outbound transaction count",
+      "mean_abs_shap": 0.38407
+    },
+    {
+      "feature": "unique_out_counterparties",
+      "label": "Unique outbound receivers (fan-out)",
+      "mean_abs_shap": 0.34914
+    },
+    {
+      "feature": "avg_tx_amount",
+      "label": "Average transaction amount (INR)",
+      "mean_abs_shap": 0.34103
+    },
+    {
+      "feature": "total_out_amount",
+      "label": "Total outbound amount (INR)",
+      "mean_abs_shap": 0.23713
+    },
+    {
+      "feature": "unique_in_counterparties",
+      "label": "Unique inbound senders (fan-in)",
+      "mean_abs_shap": 0.22122
+    },
+    {
+      "feature": "in_tx_count",
+      "label": "Inbound transaction count",
+      "mean_abs_shap": 0.21408
+    },
+    {
+      "feature": "velocity_per_day",
+      "label": "Transactions per active day",
+      "mean_abs_shap": 0.19403
+    },
+    {
+      "feature": "balance_to_outflow_ratio",
+      "label": "Balance vs total outflow ratio",
+      "mean_abs_shap": 0.158
+    },
+    {
+      "feature": "fan_out_ratio",
+      "label": "Fan-out diversity ratio",
+      "mean_abs_shap": 0.14827
+    },
+    {
+      "feature": "total_in_amount",
+      "label": "Total inbound amount (INR)",
+      "mean_abs_shap": 0.0366
+    },
+    {
+      "feature": "in_out_ratio",
+      "label": "Inbound/outbound amount ratio",
+      "mean_abs_shap": 0.03222
+    },
+    {
+      "feature": "amount_cv",
+      "label": "Transaction amount volatility (CV)",
+      "mean_abs_shap": 0.02706
+    }
+  ],
+  "per_test_account": {
+    "ACC-005": [
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 21.0,
+        "shap_value": -1.09978,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (21) reduces mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 35.0,
+        "shap_value": -1.04594,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (35) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 21.0,
+        "shap_value": -0.79087,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (21) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 27.0,
+        "shap_value": -0.71935,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (27) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 2.0,
+        "shap_value": 0.67011,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (2) increases mule risk"
+      }
+    ],
+    "ACC-010": [
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6646,
+        "shap_value": -0.58602,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.66) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 2.0,
+        "shap_value": 0.39491,
+        "impact": "INCREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (2) increases mule risk"
+      }
+    ],
+    "ACC-015": [
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 29.0,
+        "shap_value": -1.29063,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (29) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 23.0,
+        "shap_value": -1.25712,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (23) reduces mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 38.0,
+        "shap_value": -1.17946,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (38) reduces mule risk"
+      },
+      {
+        "feature": "total_out_amount",
+        "label": "Total outbound amount (INR)",
+        "value": 1154052.7,
+        "shap_value": -1.16615,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total outbound amount (INR) (1,154,053) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 31.0,
+        "shap_value": -0.98309,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (31) reduces mule risk"
+      }
+    ],
+    "ACC-020": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 241.0,
+        "shap_value": 0.34094,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (241) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 0.0,
+        "shap_value": -0.30598,
+        "impact": "DECREASES_RISK",
+        "explanation": "Newly added beneficiary links (0) reduces mule risk"
+      }
+    ],
+    "ACC-025": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 2167.0,
+        "shap_value": -1.38287,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (2,167) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.5429,
+        "shap_value": -0.48095,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.54) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 123.0,
+        "shap_value": 0.4326,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (123) increases mule risk"
+      }
+    ],
+    "ACC-030": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 2028.0,
+        "shap_value": -1.23974,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (2,028) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.4723,
+        "shap_value": 0.39549,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (0.47) increases mule risk"
+      }
+    ],
+    "ACC-036": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1239.0,
+        "shap_value": -0.42732,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,239) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.3455,
+        "shap_value": -0.31053,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.35) reduces mule risk"
+      }
+    ],
+    "ACC-041": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1931.0,
+        "shap_value": -1.13986,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,931) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6699,
+        "shap_value": -0.59059,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.67) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 0.0,
+        "shap_value": -0.30598,
+        "impact": "DECREASES_RISK",
+        "explanation": "Newly added beneficiary links (0) reduces mule risk"
+      }
+    ],
+    "ACC-046": [
+      {
+        "feature": "total_out_amount",
+        "label": "Total outbound amount (INR)",
+        "value": 1819403.65,
+        "shap_value": -1.96351,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total outbound amount (INR) (1,819,404) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 44.0,
+        "shap_value": -1.84024,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (44) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 34.0,
+        "shap_value": -1.60299,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (34) reduces mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 47.0,
+        "shap_value": -1.58003,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (47) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 27.0,
+        "shap_value": -1.57179,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (27) reduces mule risk"
+      }
+    ],
+    "ACC-051": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1544.0,
+        "shap_value": -0.74137,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,544) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 270.0,
+        "shap_value": 0.31841,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (270) increases mule risk"
+      }
+    ],
+    "ACC-057": [
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 18.0,
+        "shap_value": -0.86378,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (18) reduces mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 30.0,
+        "shap_value": -0.8234,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (30) reduces mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 193.0,
+        "shap_value": 0.64973,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (193) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 43.0,
+        "shap_value": 0.49474,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (43) increases mule risk"
+      },
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.8889,
+        "shap_value": 0.36373,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.89) increases mule risk"
+      }
+    ],
+    "ACC-063": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1332.0,
+        "shap_value": -0.52308,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,332) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1298.0,
+        "shap_value": -0.48011,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,298) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      }
+    ],
+    "ACC-069": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1895.0,
+        "shap_value": -1.10279,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,895) reduces mule risk"
+      },
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.8571,
+        "shap_value": 0.54365,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.86) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 60.0,
+        "shap_value": 0.48154,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (60) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 0.0,
+        "shap_value": -0.30598,
+        "impact": "DECREASES_RISK",
+        "explanation": "Newly added beneficiary links (0) reduces mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 14324.71,
+        "shap_value": -0.20692,
+        "impact": "DECREASES_RISK",
+        "explanation": "Average transaction amount (INR) (14,325) reduces mule risk"
+      }
+    ],
+    "ACC-074": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1604.0,
+        "shap_value": -0.80315,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,604) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.585,
+        "shap_value": -0.5173,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.58) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 20.0,
+        "shap_value": 0.51261,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (20) increases mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 12.0,
+        "shap_value": -0.39177,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (12) reduces mule risk"
+      },
+      {
+        "feature": "total_out_amount",
+        "label": "Total outbound amount (INR)",
+        "value": 475259.98,
+        "shap_value": -0.35267,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total outbound amount (INR) (475,260) reduces mule risk"
+      }
+    ],
+    "ACC-079": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1679.0,
+        "shap_value": -0.88038,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,679) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.8602,
+        "shap_value": -0.75488,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.86) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 0.66688,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-084": [
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 0.66688,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 23.0,
+        "shap_value": -0.51184,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (23) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 44.0,
+        "shap_value": 0.49396,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (44) increases mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 16.0,
+        "shap_value": -0.47852,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (16) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 13.0,
+        "shap_value": -0.47044,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (13) reduces mule risk"
+      }
+    ],
+    "ACC-089": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1622.0,
+        "shap_value": -0.82169,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,622) reduces mule risk"
+      },
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.8333,
+        "shap_value": 0.67831,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.83) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 185.0,
+        "shap_value": 0.38444,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (185) increases mule risk"
+      }
+    ],
+    "ACC-094": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 2116.0,
+        "shap_value": -1.33035,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (2,116) reduces mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 25.0,
+        "shap_value": -0.60086,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (25) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 13.0,
+        "shap_value": -0.47044,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (13) reduces mule risk"
+      }
+    ],
+    "ACC-099": [
+      {
+        "feature": "total_out_amount",
+        "label": "Total outbound amount (INR)",
+        "value": 936540.17,
+        "shap_value": -0.90548,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total outbound amount (INR) (936,540) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 28.0,
+        "shap_value": -0.78528,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (28) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 20.0,
+        "shap_value": -0.7284,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (20) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 19.0,
+        "shap_value": -0.71529,
+        "impact": "DECREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (19) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 15.0,
+        "shap_value": -0.62777,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (15) reduces mule risk"
+      }
+    ],
+    "ACC-104": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6056,
+        "shap_value": -0.53508,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.61) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1357.0,
+        "shap_value": -0.52594,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,357) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      }
+    ],
+    "ACC-105": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1316.0,
+        "shap_value": -0.49409,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,316) reduces mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 432.0,
+        "shap_value": 0.40364,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (432) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 10.0,
+        "shap_value": 0.40154,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (10) increases mule risk"
+      }
+    ],
+    "ACC-111": [
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 333.0,
+        "shap_value": 0.50557,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (333) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      }
+    ],
+    "ACC-114": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1720.0,
+        "shap_value": -0.9226,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,720) reduces mule risk"
+      },
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 32.0,
+        "shap_value": -0.91241,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (32) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 15.0,
+        "shap_value": -0.62777,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (15) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-117": [
+      {
+        "feature": "circular_partner_count",
+        "label": "Accounts in circular transfer cycles",
+        "value": 34.0,
+        "shap_value": -1.00143,
+        "impact": "DECREASES_RISK",
+        "explanation": "Accounts in circular transfer cycles (34) reduces mule risk"
+      },
+      {
+        "feature": "total_out_amount",
+        "label": "Total outbound amount (INR)",
+        "value": 1004073.24,
+        "shap_value": -0.98641,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total outbound amount (INR) (1,004,073) reduces mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 19.0,
+        "shap_value": -0.94245,
+        "impact": "DECREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (19) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 22.0,
+        "shap_value": -0.85334,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (22) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 29.0,
+        "shap_value": -0.85122,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (29) reduces mule risk"
+      }
+    ],
+    "ACC-122": [
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 3.0,
+        "shap_value": 0.66688,
+        "impact": "INCREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (3) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1428.0,
+        "shap_value": -0.62193,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,428) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 17.0,
+        "shap_value": -0.54099,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (17) reduces mule risk"
+      },
+      {
+        "feature": "unique_out_counterparties",
+        "label": "Unique outbound receivers (fan-out)",
+        "value": 16.0,
+        "shap_value": -0.52705,
+        "impact": "DECREASES_RISK",
+        "explanation": "Unique outbound receivers (fan-out) (16) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 23.0,
+        "shap_value": 0.51028,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (23) increases mule risk"
+      }
+    ],
+    "ACC-128": [
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.6906,
+        "shap_value": -0.60847,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.69) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      },
+      {
+        "feature": "out_tx_count",
+        "label": "Outbound transaction count",
+        "value": 14.0,
+        "shap_value": -0.35358,
+        "impact": "DECREASES_RISK",
+        "explanation": "Outbound transaction count (14) reduces mule risk"
+      }
+    ],
+    "ACC-133": [
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1803.0,
+        "shap_value": -1.00806,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,803) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": -0.763,
+        "shap_value": -0.67097,
+        "impact": "DECREASES_RISK",
+        "explanation": "Net retained flow ratio (-0.76) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 153.0,
+        "shap_value": 0.4093,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (153) increases mule risk"
+      }
+    ],
+    "ACC-138": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 70.0,
+        "shap_value": 0.47377,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (70) increases mule risk"
+      },
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.8889,
+        "shap_value": 0.36373,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.89) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 0.0,
+        "shap_value": -0.36083,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (0) reduces mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 0.0,
+        "shap_value": -0.30598,
+        "impact": "DECREASES_RISK",
+        "explanation": "Newly added beneficiary links (0) reduces mule risk"
+      }
+    ],
+    "ACC-M021": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.0,
+        "shap_value": 5.39313,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0) increases mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 0.0,
+        "shap_value": -1.18556,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (0) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 0.0,
+        "shap_value": 1.06089,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (0) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 103.0,
+        "shap_value": 0.7424,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (103) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-M022": [
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 3.0,
+        "shap_value": 3.09378,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (3) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 92825.12,
+        "shap_value": 1.47114,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (92,825) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 3.0,
+        "shap_value": 1.18558,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (3) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.5,
+        "shap_value": 1.00639,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.50) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 161.0,
+        "shap_value": 0.68268,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (161) increases mule risk"
+      }
+    ],
+    "ACC-M023": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.6667,
+        "shap_value": 1.53868,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.67) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 1.0,
+        "shap_value": 0.82727,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (1) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 94.0,
+        "shap_value": 0.75167,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (94) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 0.73121,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 2.0,
+        "shap_value": 0.67011,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (2) increases mule risk"
+      }
+    ],
+    "ACC-M024": [
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 0.94365,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 0.86308,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 138.0,
+        "shap_value": 0.70636,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (138) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      }
+    ],
+    "ACC-M025": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.60295,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 111697.72,
+        "shap_value": 1.87457,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (111,698) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 0.92902,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 18.0,
+        "shap_value": 0.82993,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (18) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 2.0,
+        "shap_value": 0.54221,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (2) increases mule risk"
+      }
+    ],
+    "ACC-M026": [
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 2.0,
+        "shap_value": 1.96053,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (2) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.75,
+        "shap_value": 1.80467,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.75) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 3.0,
+        "shap_value": 1.18558,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (3) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 55468.57,
+        "shap_value": 0.67259,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (55,469) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 6.0,
+        "shap_value": 0.66528,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (6) increases mule risk"
+      }
+    ],
+    "ACC-M027": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.75,
+        "shap_value": 1.80467,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.75) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 3.0,
+        "shap_value": 1.18558,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (3) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 1.0,
+        "shap_value": 0.82727,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (1) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 89.0,
+        "shap_value": 0.75682,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (89) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 5.0,
+        "shap_value": 0.73121,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (5) increases mule risk"
+      }
+    ],
+    "ACC-M901": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.5,
+        "shap_value": 1.00639,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0.50) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 0.94365,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 0.86308,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 1.0,
+        "shap_value": 0.82727,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (1) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 38.0,
+        "shap_value": 0.80933,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (38) increases mule risk"
+      }
+    ],
+    "ACC-M902": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.60295,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 0.92902,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 1.0,
+        "shap_value": 0.82727,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (1) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 52.0,
+        "shap_value": 0.79492,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (52) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 60250.0,
+        "shap_value": 0.7748,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (60,250) increases mule risk"
+      }
+    ],
+    "ACC-M903": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.60295,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 2.0,
+        "shap_value": 0.92902,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (2) increases mule risk"
+      },
+      {
+        "feature": "new_beneficiary_in_count",
+        "label": "Newly added beneficiary links",
+        "value": 1.0,
+        "shap_value": 0.82727,
+        "impact": "INCREASES_RISK",
+        "explanation": "Newly added beneficiary links (1) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 29.0,
+        "shap_value": 0.8186,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (29) increases mule risk"
+      },
+      {
+        "feature": "circular_tx_count",
+        "label": "Circular loop transfers (graph)",
+        "value": 0.0,
+        "shap_value": 0.55225,
+        "impact": "INCREASES_RISK",
+        "explanation": "Circular loop transfers (graph) (0) increases mule risk"
+      }
+    ],
+    "ACC-M904": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.60295,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 0.94365,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "avg_tx_amount",
+        "label": "Average transaction amount (INR)",
+        "value": 64500.0,
+        "shap_value": 0.86565,
+        "impact": "INCREASES_RISK",
+        "explanation": "Average transaction amount (INR) (64,500) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 0.86308,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 44.0,
+        "shap_value": 0.80315,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (44) increases mule risk"
+      }
+    ],
+    "ACC-M905": [
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 1.0,
+        "shap_value": 2.60295,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid pass-through ratio (1) increases mule risk"
+      },
+      {
+        "feature": "velocity_per_day",
+        "label": "Transactions per active day",
+        "value": 3.0,
+        "shap_value": 0.94365,
+        "impact": "INCREASES_RISK",
+        "explanation": "Transactions per active day (3) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 3.0,
+        "shap_value": 0.86308,
+        "impact": "INCREASES_RISK",
+        "explanation": "Total unique counterparties (3) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 61.0,
+        "shap_value": 0.78565,
+        "impact": "INCREASES_RISK",
+        "explanation": "Account age (days) (61) increases mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_count",
+        "label": "Rapid in->out transfers (<=60m)",
+        "value": 2.0,
+        "shap_value": 0.67011,
+        "impact": "INCREASES_RISK",
+        "explanation": "Rapid in->out transfers (<=60m) (2) increases mule risk"
+      }
+    ],
+    "ACC-B003": [
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9964,
+        "shap_value": 0.84795,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "balance_to_outflow_ratio",
+        "label": "Balance vs total outflow ratio",
+        "value": 25.0,
+        "shap_value": -0.57258,
+        "impact": "DECREASES_RISK",
+        "explanation": "Balance vs total outflow ratio (25) reduces mule risk"
+      },
+      {
+        "feature": "tx_burst_1h_max",
+        "label": "Max transactions in 1-hour window",
+        "value": 1.0,
+        "shap_value": -0.56808,
+        "impact": "DECREASES_RISK",
+        "explanation": "Max transactions in 1-hour window (1) reduces mule risk"
+      }
+    ],
+    "ACC-B009": [
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9977,
+        "shap_value": 0.84907,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.8148,
+        "shap_value": 0.78298,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.81) increases mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      },
+      {
+        "feature": "rapid_pass_through_ratio",
+        "label": "Rapid pass-through ratio",
+        "value": 0.0,
+        "shap_value": -0.59016,
+        "impact": "DECREASES_RISK",
+        "explanation": "Rapid pass-through ratio (0) reduces mule risk"
+      },
+      {
+        "feature": "in_tx_count",
+        "label": "Inbound transaction count",
+        "value": 27.0,
+        "shap_value": -0.57259,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound transaction count (27) reduces mule risk"
+      }
+    ],
+    "ACC-B014": [
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 31.0,
+        "shap_value": -0.98309,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (31) reduces mule risk"
+      },
+      {
+        "feature": "unique_in_counterparties",
+        "label": "Unique inbound senders (fan-in)",
+        "value": 31.0,
+        "shap_value": -0.87096,
+        "impact": "DECREASES_RISK",
+        "explanation": "Unique inbound senders (fan-in) (31) reduces mule risk"
+      },
+      {
+        "feature": "in_tx_count",
+        "label": "Inbound transaction count",
+        "value": 36.0,
+        "shap_value": -0.86824,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound transaction count (36) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9987,
+        "shap_value": 0.84993,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "account_age_days",
+        "label": "Account age (days)",
+        "value": 1496.0,
+        "shap_value": -0.69195,
+        "impact": "DECREASES_RISK",
+        "explanation": "Account age (days) (1,496) reduces mule risk"
+      }
+    ],
+    "ACC-B019": [
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9979,
+        "shap_value": 0.84924,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "unique_in_counterparties",
+        "label": "Unique inbound senders (fan-in)",
+        "value": 26.0,
+        "shap_value": -0.67471,
+        "impact": "DECREASES_RISK",
+        "explanation": "Unique inbound senders (fan-in) (26) reduces mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 26.0,
+        "shap_value": -0.65341,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (26) reduces mule risk"
+      },
+      {
+        "feature": "in_tx_count",
+        "label": "Inbound transaction count",
+        "value": 28.0,
+        "shap_value": -0.60544,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound transaction count (28) reduces mule risk"
+      },
+      {
+        "feature": "min_pass_through_minutes",
+        "label": "Fastest in->out delay (minutes)",
+        "value": 1440.0,
+        "shap_value": -0.59041,
+        "impact": "DECREASES_RISK",
+        "explanation": "Fastest in->out delay (minutes) (1,440) reduces mule risk"
+      }
+    ],
+    "ACC-B024": [
+      {
+        "feature": "fan_in_ratio",
+        "label": "Fan-in diversity ratio",
+        "value": 0.75,
+        "shap_value": 1.14962,
+        "impact": "INCREASES_RISK",
+        "explanation": "Fan-in diversity ratio (0.75) increases mule risk"
+      },
+      {
+        "feature": "in_tx_count",
+        "label": "Inbound transaction count",
+        "value": 36.0,
+        "shap_value": -0.86824,
+        "impact": "DECREASES_RISK",
+        "explanation": "Inbound transaction count (36) reduces mule risk"
+      },
+      {
+        "feature": "net_flow_ratio",
+        "label": "Net retained flow ratio",
+        "value": 0.9986,
+        "shap_value": 0.84985,
+        "impact": "INCREASES_RISK",
+        "explanation": "Net retained flow ratio (1.00) increases mule risk"
+      },
+      {
+        "feature": "total_counterparties",
+        "label": "Total unique counterparties",
+        "value": 27.0,
+        "shap_value": -0.71935,
+        "impact": "DECREASES_RISK",
+        "explanation": "Total unique counterparties (27) reduces mule risk"
+      },
+      {
+        "feature": "unique_in_counterparties",
+        "label": "Unique inbound senders (fan-in)",
+        "value": 27.0,
+        "shap_value": -0.71396,
+        "impact": "DECREASES_RISK",
+        "explanation": "Unique inbound senders (fan-in) (27) reduces mule risk"
+      }
+    ]
+  }
+}

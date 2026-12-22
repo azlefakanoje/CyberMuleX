@@ -1,4 +1,5 @@
 import { fetchHealth } from "../../api/auth";
+import { DateTime } from "../../components/ui/DateTime";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/context";
 import { PageHeader } from "../../components/layout/PageHeader";
@@ -9,7 +10,7 @@ import { Panel } from "../../components/ui/Panel";
 import { StatusIndicator } from "../../components/ui/StatusIndicator";
 import { useApi } from "../../hooks/useApi";
 import { useNow } from "../../hooks/useNow";
-import { formatLocalClock, formatRecordedDateTime, formatRemaining, formatRole } from "../../utils/format";
+import { formatLocalClock, formatRemaining, formatRole } from "../../utils/format";
 
 function ServiceStatus() {
   const health = useApi((signal) => fetchHealth(signal), []);
@@ -87,7 +88,10 @@ export function StatusPage() {
               <dt>Role</dt>
               <dd>{formatRole(investigator.role)}</dd>
               <dt>Account created</dt>
-              <dd>{formatRecordedDateTime(investigator.created_at)}</dd>
+              <dd>
+                {/* auth_users.created_at is a UTC database default, not case data */}
+                <DateTime value={investigator.created_at} naiveZone="utc" />
+              </dd>
             </dl>
           )}
         </Panel>

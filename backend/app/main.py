@@ -17,7 +17,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import settings
 from app.data.seed_db import ensure_demo_investigator
 from app.database import ACTIVE_DB_BACKEND, SessionLocal, create_tables
-from app.routers import auth, cases, dashboard, health, model_runs
+from app.routers import auth, cases, dashboard, health, model_runs, workflow
 
 logger = logging.getLogger("cybermulex.api")
 
@@ -62,3 +62,4 @@ app.include_router(auth.router)
 app.include_router(cases.router)
 app.include_router(dashboard.router)
 app.include_router(model_runs.router)
+app.include_router(workflow.router)

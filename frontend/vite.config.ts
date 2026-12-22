@@ -33,5 +33,7 @@ export default defineConfig({
     restoreMocks: true,
     unstubGlobals: true,
     include: ["src/**/*.test.{ts,tsx}"],
+    // Deterministic local time zone for date formatting (tests that need others pass timeZone explicitly).
+    env: { TZ: "Asia/Kolkata" },
   },
 });

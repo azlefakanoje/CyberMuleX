@@ -285,7 +285,7 @@ describe("dashboard: recent investigations", () => {
     expect(cells.getByText("Demo ATO & Mule Split — ACC-091")).toBeTruthy();
     expect(cells.getByText("CRITICAL")).toBeTruthy();
     expect(cells.getByText("97.65")).toBeTruthy();
-    expect(cells.getByText("OPEN")).toBeTruthy();
+    expect(cells.getByText("Open", { selector: ".status-badge" })).toBeTruthy();
     expect(cells.getByText("Block + Investigate")).toBeTruthy();
     expect(cells.getByText("₹1,85,000.00")).toBeTruthy();
     expect(cells.getByText("18 Dec 2026, 03:17")).toBeTruthy();
@@ -293,9 +293,23 @@ describe("dashboard: recent investigations", () => {
     expect(within(screen.getByTestId("case-row-CMX-1026")).getByText("Monitor")).toBeTruthy();
   });
 
-  it("disables View case and explains why while no case-detail route exists", async () => {
+  it("links View case to the case investigation route", async () => {
     await openDashboard();
-    const button = await screen.findByRole("button", { name: "View case CMX-1024 (not available yet)" });
+    const link = await screen.findByRole("link", { name: "View case CMX-1024" });
+    expect(link.getAttribute("href")).toBe("/cases/CMX-1024");
+    expect(screen.queryByText(/not available yet/)).toBeNull();
+  });
+
+  it("disables View case and explains why when no destination can be resolved", () => {
+    render(
+      <MemoryRouter>
+        <RecentCasesPanel
+          state={{ data: recentFixture(), error: null, loading: false, reload: () => {} }}
+          resolveCaseHref={() => null}
+        />
+      </MemoryRouter>,
+    );
+    const button = screen.getByRole("button", { name: "View case CMX-1024 (not available yet)" });
     expect(button).toHaveProperty("disabled", true);
     const note = document.getElementById(button.getAttribute("aria-describedby")!);
     expect(note?.textContent).toBe("The case detail screen is not available yet, so View case is disabled.");
@@ -420,7 +434,7 @@ describe("RecentCasesPanel navigation", () => {
   it("does not render links when the resolver has no destination", () => {
     render(
       <MemoryRouter>
-        <RecentCasesPanel state={loaded(recentFixture())} />
+        <RecentCasesPanel state={loaded(recentFixture())} resolveCaseHref={() => null} />
       </MemoryRouter>,
     );
     // No case link may exist without a destination (the "All cases" link goes to the real /cases route).

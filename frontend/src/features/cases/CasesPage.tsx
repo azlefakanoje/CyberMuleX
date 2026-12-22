@@ -65,7 +65,8 @@ export function CasesPage({ resolveCaseHref = caseDetailPath }: CasesPageProps) 
       searching
         ? fetchAllCases(filters, signal).then((all) => ({ mode: "search" as const, all }))
         : fetchCases({ ...filters, limit: query.pageSize, offset }, signal).then((page) => ({ mode: "page" as const, page })),
-    searching ? [filtersKey, "search"] : [filtersKey, "page", query.pageSize, offset],
+    // Fixed-length key (React requires it); in search mode paging is client-side, so size/offset are constant.
+    [filtersKey, searching ? "search" : "page", searching ? 0 : query.pageSize, searching ? 0 : offset],
   );
 
   function navigate(next: CaseQueryState, replace = false) {

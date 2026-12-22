@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
+import { statusLabel } from "../../domain/caseStatus";
 import type { CaseSortField, RecommendedAction, Severity, SortOrder } from "../../api/types";
 import { Icon } from "../../components/ui/Icon";
 import { tierMeta } from "../../domain/riskTiers";
@@ -125,7 +126,7 @@ export function CaseFilters({ value, onFilterChange, onSortChange, onReset }: Ca
         >
           <option value="">All severities</option>
           {SEVERITIES.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>{statusLabel(s)}</option>
           ))}
         </select>
       </div>
@@ -155,7 +156,7 @@ export function CaseFilters({ value, onFilterChange, onSortChange, onReset }: Ca
         >
           <option value="">All statuses</option>
           {statusOptions.map((s) => (
-            <option key={s} value={s}>{s}</option>
+            <option key={s} value={s}>{statusLabel(s)}</option>
           ))}
         </select>
       </div>

@@ -39,6 +39,12 @@ describe("buildUrl", () => {
 
   it("rejects paths outside /api/", () => {
     expect(() => buildUrl("/admin")).toThrow(/must start with \/api\//);
+  });
+
+  it("repeats array values as separate parameters and skips empty items", () => {
+    expect(buildUrl("/api/dashboard/analytics", { severity: ["HIGH", "CRITICAL"], status: [], risk_category: ["Block+Investigate", "", null] })).toBe(
+      "/api/dashboard/analytics?severity=HIGH&severity=CRITICAL&risk_category=Block%2BInvestigate",
+    );
     expect(() => buildUrl("https://evil.example/api/x")).toThrow();
   });
 });

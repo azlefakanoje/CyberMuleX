@@ -2,7 +2,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { AmbientBackdrop } from "./components/layout/AmbientBackdrop";
 import { AppShell } from "./components/layout/AppShell";
+import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
 import { LoginPage } from "./features/auth/LoginPage";
+import { CaseInvestigationPage } from "./features/case/CaseInvestigationPage";
 import { CasesPage } from "./features/cases/CasesPage";
 import { DashboardPage } from "./features/dashboard/DashboardPage";
 import { NotFoundPage } from "./features/errors/NotFoundPage";
@@ -20,6 +22,8 @@ export function App() {
             <Route index element={<Navigate to={ROUTES.dashboard} replace />} />
             <Route path={ROUTES.dashboard} element={<DashboardPage />} />
             <Route path={ROUTES.cases} element={<CasesPage />} />
+            <Route path={ROUTES.caseDetail} element={<CaseInvestigationPage />} />
+            <Route path={ROUTES.intelligence} element={<AnalyticsPage />} />
             <Route path={ROUTES.status} element={<StatusPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

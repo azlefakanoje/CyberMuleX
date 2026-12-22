@@ -60,7 +60,9 @@ function endSession(reason: SessionEndReason): void {
   sessionEndHandler?.(reason);
 }
 
-export type QueryValue = string | number | boolean | null | undefined;
+export type QueryScalar = string | number | boolean | null | undefined;
+/** Arrays become repeated parameters (`severity=HIGH&severity=CRITICAL`), as FastAPI list queries expect. */
+export type QueryValue = QueryScalar | readonly QueryScalar[];
 
 export interface RequestOptions {
   method?: "GET" | "POST";
@@ -77,8 +79,10 @@ export function buildUrl(path: string, query?: Record<string, QueryValue>): stri
   }
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
-    if (value === undefined || value === null || value === "") continue;
-    params.append(key, String(value));
+    for (const item of Array.isArray(value) ? value : [value]) {
+      if (item === undefined || item === null || item === "") continue;
+      params.append(key, String(item));
+    }
   }
   const qs = params.toString();
   return `${API_BASE_URL}${path}${qs ? `?${qs}` : ""}`;

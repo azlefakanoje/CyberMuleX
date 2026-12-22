@@ -1,17 +1,25 @@
 """Read-only dashboard routes, computed directly from database records."""
 from __future__ import annotations
 
-from typing import Annotated, Dict, List
+from datetime import date
+from typing import Annotated, Dict, List, Optional
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.analytics import AnalyticsFilter, compute_analytics
 from app.dependencies import CurrentInvestigator, DbSession
 from app.engine.risk_scoring import classify_risk_tier
 from app.models import Account, Case, LoginEvent, Transaction
 from app.schemas import (
+    ActionLiteral,
+    AnalyticsAvailability,
+    AnalyticsFiltersOut,
+    AnalyticsResponse,
     DashboardSummary,
+    ErrorResponse,
+    SeverityLiteral,
     RecentCaseItem,
     RecentCasesResponse,
     RiskDistributionResponse,
@@ -164,4 +172,50 @@ def risk_distribution(db: DbSession, _: CurrentInvestigator) -> RiskDistribution
             for t in tiers
         ],
         stored_action_mismatches=mismatches,
+    )
+
+
+StatusParam = Annotated[str, Query(pattern=r"^[A-Z_]{1,32}$")]
+
+
+@router.get(
+    "/analytics",
+    response_model=AnalyticsResponse,
+    responses={401: {"model": ErrorResponse, "description": "Authentication required."}},
+)
+def analytics(
+    db: DbSession,
+    _: CurrentInvestigator,
+    date_from: Annotated[Optional[date], Query(description="First case-opened day (inclusive).")] = None,
+    date_to: Annotated[Optional[date], Query(description="Last case-opened day (inclusive).")] = None,
+    severity: Annotated[List[SeverityLiteral], Query(description="Repeat to select several.")] = [],  # noqa: B006
+    case_status: Annotated[List[StatusParam], Query(alias="status", description="Repeat to select several.")] = [],  # noqa: B006
+    risk_category: Annotated[List[ActionLiteral], Query(description="Recommended-action tier; repeatable.")] = [],  # noqa: B006
+) -> AnalyticsResponse:
+    """Fraud-intelligence metrics for one filtered slice of cases (every section uses the same slice)."""
+    if date_from is not None and date_to is not None and date_from > date_to:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="date_from must not be after date_to.")
+    flt = AnalyticsFilter(
+        date_from=date_from,
+        date_to=date_to,
+        severities=tuple(sorted(set(severity))),
+        statuses=tuple(sorted(set(case_status))),
+        risk_categories=tuple(sorted(set(risk_category))),
+    )
+    total, first, last = db.execute(select(func.count(Case.case_id), func.min(Case.opened_at), func.max(Case.opened_at))).one()
+    result = compute_analytics(db, flt)
+    return AnalyticsResponse(
+        filters=AnalyticsFiltersOut(
+            date_from=flt.date_from,
+            date_to=flt.date_to,
+            severities=list(flt.severities),
+            statuses=list(flt.statuses),
+            risk_categories=list(flt.risk_categories),
+        ),
+        available=AnalyticsAvailability(
+            total_cases=int(total),
+            first_case_date=first.date() if first else None,
+            last_case_date=last.date() if last else None,
+        ),
+        **result,
     )

@@ -6,16 +6,35 @@ const tokensCss = readFileSync(`${import.meta.dirname}/tokens.css`, "utf8");
 const globalCss = readFileSync(`${import.meta.dirname}/global.css`, "utf8");
 
 const PALETTE = {
-  "--palette-ink": "#0b090d",
-  "--palette-night": "#171219",
-  "--palette-plum": "#29202b",
-  "--palette-mauve": "#493449",
-  "--palette-dusk": "#98739a",
-  "--palette-lavender": "#c99bcb",
-  "--palette-mist": "#e9dceb",
-  "--palette-text": "#f5f0f5",
-  "--palette-text-dim": "#8b858e",
+  "--palette-ink": "#050912",
+  "--palette-night": "#0a1220",
+  "--palette-navy": "#0f1a2c",
+  "--palette-slate": "#1c2b42",
+  "--palette-steel": "#5d7a9c",
+  "--palette-cyan": "#56c2e6",
+  "--palette-ice": "#dbeefa",
+  "--palette-text": "#eef3f8",
+  "--palette-text-dim": "#8794a7",
 };
+
+/** WCAG 2.x contrast ratio of two #rrggbb colours. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
+function token(name: string): string {
+  const m = tokensCss.match(new RegExp(`${name}:\\s*(#[0-9a-f]{6});`, "i"));
+  if (!m) throw new Error(`token ${name} is not a hex colour`);
+  return m[1]!.toLowerCase();
+}
 
 /** Body of the first `@media (prefers-reduced-motion: reduce)` block, by brace matching. */
 function reducedMotionBlock(css: string): string {
@@ -42,16 +61,31 @@ describe("design tokens", () => {
   it("maps the semantic roles onto the palette", () => {
     expect(tokensCss).toMatch(/--color-bg:\s*var\(--palette-ink\);/);
     expect(tokensCss).toMatch(/--color-bg-elevated:\s*var\(--palette-night\);/);
-    expect(tokensCss).toMatch(/--color-surface-solid:\s*var\(--palette-plum\);/);
+    expect(tokensCss).toMatch(/--color-surface-solid:\s*var\(--palette-navy\);/);
     expect(tokensCss).toMatch(/--color-text:\s*var\(--palette-text\);/);
     expect(tokensCss).toMatch(/--color-text-secondary:\s*var\(--palette-text-dim\);/);
-    expect(tokensCss).toMatch(/--color-accent:\s*var\(--palette-lavender\);/);
+    expect(tokensCss).toMatch(/--color-accent:\s*var\(--palette-cyan\);/);
   });
 
-  it("no longer contains the previous navy/cyan identity", () => {
-    for (const old of ["#38bdf8", "#0ea5e9", "#060a13", "#0d1626", "#0b1830", "#5cc9fa"]) {
+  it("no longer contains the previous plum identity", () => {
+    const plumHex = ["#0b090d", "#171219", "#29202b", "#493449", "#98739a", "#c99bcb", "#e9dceb", "#f5f0f5", "#8b858e", "#dba5c8"];
+    const plumRgb = ["rgb(233 220 235", "rgb(201 155 203", "rgb(73 52 73", "rgb(11 9 13", "rgb(41 32 43", "rgb(152 115 154", "rgb(214 128 170"];
+    for (const old of [...plumHex, ...plumRgb, "--palette-plum", "--palette-lavender", "--palette-mauve"]) {
       expect(tokensCss.toLowerCase()).not.toContain(old);
       expect(globalCss.toLowerCase()).not.toContain(old);
+    }
+  });
+
+  it("keeps text and data colours readable (WCAG AA, 4.5:1) on every background", () => {
+    const backgrounds = [token("--palette-ink"), token("--palette-night"), token("--palette-navy"), token("--palette-slate")];
+    const foregrounds = [
+      token("--palette-text"),
+      token("--palette-text-dim"),
+      token("--palette-cyan"),
+      ...["critical", "high", "medium", "low", "info"].map((l) => token(`--sev-${l}`)),
+    ];
+    for (const bg of backgrounds) {
+      for (const fg of foregrounds) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
   });
 

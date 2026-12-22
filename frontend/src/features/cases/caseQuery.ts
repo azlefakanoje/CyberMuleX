@@ -6,15 +6,16 @@
  * The backend has no text-search parameter: `q` is applied in the browser (see matchesSearch).
  */
 import type { QueryValue } from "../../api/client";
+import { CASE_STATUSES } from "../../domain/caseStatus";
 import type { CaseListItem, CaseSortField, RecommendedAction, Severity, SortOrder } from "../../api/types";
 
 export const SEVERITIES: readonly Severity[] = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 export const ACTIONS: readonly RecommendedAction[] = ["Monitor", "Verify", "Step-up auth", "Hold", "Block+Investigate"];
 /**
- * Status values the backend writes or checks (case_builder.py creates OPEN; the dashboard treats
- * CLOSED and RESOLVED as closed). The backend accepts any value matching STATUS_PATTERN.
+ * Investigation lifecycle statuses (backend app/case_workflow.py), offered in the status filter.
+ * The backend accepts any value matching STATUS_PATTERN.
  */
-export const KNOWN_STATUSES = ["OPEN", "CLOSED", "RESOLVED"] as const;
+export const KNOWN_STATUSES = CASE_STATUSES;
 export const STATUS_PATTERN = /^[A-Z_]{1,32}$/;
 
 export const SORT_FIELDS: ReadonlyArray<{ field: CaseSortField; label: string }> = [

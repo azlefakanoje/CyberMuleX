@@ -1,7 +1,7 @@
 """Pydantic response/request schemas for the Phase 4A API (mirrors app.models ORM columns)."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -315,3 +315,246 @@ class ModelRunOut(BaseModel):
 class ModelRunListResponse(BaseModel):
     total: int
     items: List[ModelRunOut]
+
+
+# ---------------------------------------------------------------- Phase 5: investigation workflow
+CaseStatusLiteral = Literal["OPEN", "UNDER_INVESTIGATION", "ESCALATED", "RESOLVED", "CLOSED"]
+
+
+class AnalystOut(BaseModel):
+    """Identity of the investigator who performed an action."""
+
+    username: str
+    full_name: str
+    role: str
+
+
+class StatusTransitionOption(BaseModel):
+    to_status: str
+    label: str
+    reason_required: bool
+    permitted: bool = Field(description="False when the requesting investigator's role may not perform this transition.")
+
+
+class CaseWorkflowOut(BaseModel):
+    case_id: str
+    status: str
+    status_label: str
+    is_lifecycle_status: bool
+    is_terminal: bool
+    updated_at: datetime
+    can_add_notes: bool
+    transitions: List[StatusTransitionOption]
+
+
+class StatusTransitionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    to_status: CaseStatusLiteral
+    expected_status: str = Field(
+        min_length=1, max_length=32, pattern=r"^[A-Z_]+$",
+        description="Status the client last saw; the change is rejected with 409 if it has changed since.",
+    )
+    reason: Optional[str] = Field(default=None, max_length=1000)
+
+
+class CaseNoteCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str = Field(min_length=1, max_length=4000)
+
+
+class CaseNoteOut(BaseModel):
+    id: int
+    case_id: str
+    body: str
+    author: AnalystOut
+    created_at: datetime
+
+
+class CaseNotesResponse(BaseModel):
+    case_id: str
+    notes: List[CaseNoteOut]
+
+
+class CaseActivityOut(BaseModel):
+    id: int
+    case_id: str
+    activity_type: str
+    actor: AnalystOut
+    from_status: Optional[str]
+    to_status: Optional[str]
+    detail: str
+    note_id: Optional[int]
+    created_at: datetime
+
+
+class CaseActivityResponse(BaseModel):
+    case_id: str
+    activities: List[CaseActivityOut]
+
+
+class StatusTransitionResult(BaseModel):
+    workflow: CaseWorkflowOut
+    activity: CaseActivityOut
+
+
+# ---------------------------------------------------------------- Phase 6: analytics & intelligence
+class AnalyticsFiltersOut(BaseModel):
+    date_from: Optional[date] = None
+    date_to: Optional[date] = None
+    severities: List[str]
+    statuses: List[str]
+    risk_categories: List[str]
+
+
+class AnalyticsAvailability(BaseModel):
+    """Unfiltered bounds, so the client can offer a valid date range."""
+
+    total_cases: int
+    first_case_date: Optional[date]
+    last_case_date: Optional[date]
+
+
+class StatusCount(BaseModel):
+    status: str
+    label: str
+    count: int
+
+
+class ResolutionStats(BaseModel):
+    resolved_or_closed: int
+    active: int
+    resolution_rate: Optional[float] = Field(description="Percentage of cases resolved or closed; null when no cases.")
+    by_status: List[StatusCount]
+    cases_with_resolution_time: int
+    avg_hours_to_resolution: Optional[float] = Field(
+        description="Mean hours from opening to the first move to RESOLVED (case activity history); null when none."
+    )
+
+
+class IntelligenceMetrics(BaseModel):
+    total_cases: int
+    active_investigations: int
+    critical_cases: int
+    high_cases: int
+    case_exposure_amount: float
+    suspicious_transaction_count: int
+    suspicious_transaction_amount: float
+    mule_accounts: int
+    connected_networks: int
+    resolution: ResolutionStats
+
+
+class PillarMeans(BaseModel):
+    cyber: Optional[float]
+    financial: Optional[float]
+    network: Optional[float]
+    overall: Optional[float]
+
+
+class SeverityBucket(BaseModel):
+    severity: str
+    count: int
+    percentage: Optional[float]
+    pillars: Optional[PillarMeans]
+
+
+class CategoryBucket(BaseModel):
+    recommended_action: str
+    band: str
+    severity: str
+    count: int
+    percentage: Optional[float]
+
+
+class TrendBucket(BaseModel):
+    start: date
+    case_count: int
+    critical_count: int
+    high_count: int
+    avg_risk_score: Optional[float]
+    max_risk_score: Optional[float]
+    total_amount: Optional[float]
+
+
+class RiskTrend(BaseModel):
+    granularity: Literal["day", "week"]
+    buckets: List[TrendBucket]
+
+
+class RiskAnalytics(BaseModel):
+    by_severity: List[SeverityBucket]
+    pillars_overall: Optional[PillarMeans]
+    by_category: List[CategoryBucket]
+    uncategorised_cases: int
+    trend: RiskTrend
+
+
+class ConnectedAccount(BaseModel):
+    account_id: str
+    mule_probability: float
+    mule_network_id: Optional[str]
+    fan_in: int
+    fan_out: int
+    connections: int
+    inflow_amount: float
+    outflow_amount: float
+    transaction_count: int
+    case_count: int
+
+
+class NetworkActivity(BaseModel):
+    mule_network_id: str
+    case_count: int
+    suspect_account_count: int
+    transaction_count: int
+    inflow_amount: float
+
+
+class ChannelPattern(BaseModel):
+    channel: str
+    transaction_count: int
+    amount: float
+
+
+class HopPattern(BaseModel):
+    hop_number: int
+    transaction_count: int
+    amount: float
+
+
+class CircularCycle(BaseModel):
+    accounts: List[str]
+    length: int
+    case_ids: List[str]
+
+
+class CircularPatterns(BaseModel):
+    cases_with_cycles: int
+    distinct_cycles: int
+    accounts_in_cycles: int
+    cycles: List[CircularCycle]
+
+
+class NetworkIntelligence(BaseModel):
+    mule_probability_threshold: float
+    fan_threshold: int
+    top_accounts: List[ConnectedAccount]
+    suspect_account_count: int
+    fan_in_accounts: int
+    fan_out_accounts: int
+    pass_through_accounts: int
+    networks: List[NetworkActivity]
+    channels: List[ChannelPattern]
+    hops: List[HopPattern]
+    circular: CircularPatterns
+
+
+class AnalyticsResponse(BaseModel):
+    filters: AnalyticsFiltersOut
+    available: AnalyticsAvailability
+    case_count: int
+    intelligence: IntelligenceMetrics
+    risk: RiskAnalytics
+    network: NetworkIntelligence

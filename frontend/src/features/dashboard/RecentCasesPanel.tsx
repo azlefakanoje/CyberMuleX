@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { CaseStatusBadge } from "../../components/cases/CaseStatusBadge";
+import { DateTime } from "../../components/ui/DateTime";
 import { Link } from "react-router-dom";
 import type { RecentCasesResponse } from "../../api/types";
 import { ActionTag, CaseLinkAction, RiskScore } from "../../components/cases/CaseCells";
@@ -10,7 +12,7 @@ import { Panel } from "../../components/ui/Panel";
 import { SeverityBadge } from "../../components/ui/SeverityBadge";
 import type { ApiState } from "../../hooks/useApi";
 import { ROUTES, caseDetailPath } from "../../routes";
-import { formatCount, formatInr, formatRecordedDateTime } from "../../utils/format";
+import { formatCount, formatInr } from "../../utils/format";
 
 export interface RecentCasesPanelProps {
   state: ApiState<RecentCasesResponse>;
@@ -64,10 +66,10 @@ export function RecentCasesPanel({ state, index = 0, resolveCaseHref = caseDetai
                 </th>
                 <td><SeverityBadge severity={item.severity} /></td>
                 <td className="num"><RiskScore score={item.risk_score} action={item.recommended_action} /></td>
-                <td><span className="pill">{item.status}</span></td>
+                <td><CaseStatusBadge status={item.status} /></td>
                 <td><ActionTag action={item.recommended_action} /></td>
                 <td className="num mono">{formatInr(item.total_amount)}</td>
-                <td className="nowrap">{formatRecordedDateTime(item.opened_at)}</td>
+                <td className="nowrap"><DateTime value={item.opened_at} /></td>
                 <td className="actions-cell">
                   <CaseLinkAction caseId={item.case_id} href={href} label="View case" unavailableNoteId={pendingNoteId} />
                 </td>

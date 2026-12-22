@@ -277,6 +277,46 @@ class ResponseAction(Base):
     case: Mapped["Case"] = relationship(back_populates="responses")
 
 
+class CaseNote(Base):
+    """Investigator note on a case (Phase 5 workflow). Body is free text written by an analyst."""
+
+    __tablename__ = "case_notes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    case_id: Mapped[str] = mapped_column(
+        ForeignKey("cases.case_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    author_id: Mapped[int] = mapped_column(ForeignKey("auth_users.id"), nullable=False, index=True)
+    author_username: Mapped[str] = mapped_column(String(64), nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)  # naive UTC
+
+    author: Mapped["AuthUser"] = relationship()
+
+
+class CaseActivity(Base):
+    """Audit trail of investigation activity on a case (status changes, notes added)."""
+
+    __tablename__ = "case_activities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    case_id: Mapped[str] = mapped_column(
+        ForeignKey("cases.case_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    activity_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    actor_id: Mapped[int] = mapped_column(ForeignKey("auth_users.id"), nullable=False, index=True)
+    actor_username: Mapped[str] = mapped_column(String(64), nullable=False)
+    from_status: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    to_status: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    detail: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    note_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("case_notes.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)  # naive UTC
+
+    actor: Mapped["AuthUser"] = relationship()
+
+
 class ModelRun(Base):
     """Persisted ML model training and evaluation metrics."""
 

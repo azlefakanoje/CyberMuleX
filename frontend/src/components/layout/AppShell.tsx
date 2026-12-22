@@ -9,6 +9,7 @@ import { BrandMark } from "./BrandMark";
 const NAV_ITEMS: ReadonlyArray<{ to: string; label: string; icon: IconName }> = [
   { to: ROUTES.dashboard, label: "Dashboard", icon: "grid" },
   { to: ROUTES.cases, label: "Case investigations", icon: "folder" },
+  { to: ROUTES.intelligence, label: "Fraud intelligence", icon: "gauge" },
   { to: ROUTES.status, label: "System status", icon: "pulse" },
 ];
 

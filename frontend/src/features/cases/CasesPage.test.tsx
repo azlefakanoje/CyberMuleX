@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { statusLabel } from "../../domain/caseStatus";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "../../App";
@@ -108,10 +109,10 @@ describe("cases list: API integration", () => {
     expect(row.getByText(c.title)).toBeTruthy();
     expect(row.getByText(c.severity)).toBeTruthy();
     expect(row.getByText(c.risk_score.toFixed(2))).toBeTruthy();
-    expect(row.getByText(c.status)).toBeTruthy();
+    expect(row.getByText(statusLabel(c.status), { selector: ".status-badge" })).toBeTruthy();
     expect(row.getByText("₹18,641.50")).toBeTruthy();
     expect(row.getByText("8 Nov 2026, 07:15")).toBeTruthy();
-    expect(row.getByRole("button", { name: "View investigation CMX-2007 (not available yet)" })).toBeTruthy();
+    expect(row.getByRole("link", { name: "View investigation CMX-2007" }).getAttribute("href")).toBe("/cases/CMX-2007");
   });
 
   it("shows case statistics from the dashboard summary", async () => {
@@ -460,8 +461,27 @@ describe("cases list: navigation and auth", () => {
     expect(screen.getByRole("link", { name: "Case investigations" }).className).toContain("nav__link--active");
   });
 
-  it("disables View investigation and explains why while no case-detail route exists", async () => {
-    await openCases();
+  it("opens the case investigation route from View investigation", async () => {
+    const requests = await openCases();
+    const link = await screen.findByRole("link", { name: "View investigation CMX-2005" });
+    expect(link.getAttribute("href")).toBe("/cases/CMX-2005");
+    expect(screen.queryByText(/not available yet/)).toBeNull();
+    fireEvent.click(link);
+    await waitFor(() => expect(location()).toBe("/cases/CMX-2005"));
+    // The investigation page asks the API for this case (its own behaviour is covered in CaseInvestigationPage.test.tsx).
+    await waitFor(() => expect(requests.some((r) => r.path === "/api/cases/CMX-2005")).toBe(true));
+  });
+
+  it("disables View investigation and explains why when no destination can be resolved", async () => {
+    mockFetch(backend());
+    storeSession();
+    render(
+      <MemoryRouter initialEntries={["/cases"]}>
+        <AuthProvider>
+          <CasesPage resolveCaseHref={() => null} />
+        </AuthProvider>
+      </MemoryRouter>,
+    );
     const button = await screen.findByRole("button", { name: /View investigation CMX-2005 \(not available yet\)/ });
     expect(button).toHaveProperty("disabled", true);
     expect(document.getElementById(button.getAttribute("aria-describedby")!)?.textContent).toBe(

@@ -273,3 +273,227 @@ export interface RiskDistributionResponse {
   tiers: RiskTierBucket[];
   stored_action_mismatches: number;
 }
+
+// ---------------------------------------------------------------- investigation workflow (Phase 5)
+/**
+ * Workflow timestamps (notes, activity) are timezone-aware UTC ("…Z") and are shown in the
+ * viewer's local time. CaseWorkflow.updated_at is a naive case timestamp like other case fields.
+ */
+export type CaseStatus = "OPEN" | "UNDER_INVESTIGATION" | "ESCALATED" | "RESOLVED" | "CLOSED";
+
+export interface Analyst {
+  username: string;
+  full_name: string;
+  role: string;
+}
+
+export interface StatusTransitionOption {
+  to_status: string;
+  label: string;
+  reason_required: boolean;
+  /** False when the signed-in investigator's role may not perform this transition. */
+  permitted: boolean;
+}
+
+export interface CaseWorkflow {
+  case_id: string;
+  status: string;
+  status_label: string;
+  is_lifecycle_status: boolean;
+  is_terminal: boolean;
+  updated_at: IsoDateTime;
+  can_add_notes: boolean;
+  transitions: StatusTransitionOption[];
+}
+
+export interface StatusTransitionRequest {
+  to_status: CaseStatus;
+  expected_status: string;
+  reason?: string;
+}
+
+export interface CaseActivity {
+  id: number;
+  case_id: string;
+  activity_type: "STATUS_CHANGE" | "NOTE_ADDED" | string;
+  actor: Analyst;
+  from_status: string | null;
+  to_status: string | null;
+  detail: string;
+  note_id: number | null;
+  created_at: IsoDateTime;
+}
+
+export interface StatusTransitionResult {
+  workflow: CaseWorkflow;
+  activity: CaseActivity;
+}
+
+export interface CaseNote {
+  id: number;
+  case_id: string;
+  body: string;
+  author: Analyst;
+  created_at: IsoDateTime;
+}
+
+export interface CaseNotesResponse {
+  case_id: string;
+  notes: CaseNote[];
+}
+
+export interface CaseActivityResponse {
+  case_id: string;
+  activities: CaseActivity[];
+}
+
+// ---------------------------------------------------------------- analytics (Phase 6)
+/** GET /api/dashboard/analytics — every section is computed from the same filtered case slice. */
+export interface AnalyticsFilters {
+  date_from: string | null;
+  date_to: string | null;
+  severities: string[];
+  statuses: string[];
+  risk_categories: string[];
+}
+
+export interface AnalyticsAvailability {
+  total_cases: number;
+  first_case_date: string | null;
+  last_case_date: string | null;
+}
+
+export interface StatusCount {
+  status: string;
+  label: string;
+  count: number;
+}
+
+export interface ResolutionStats {
+  resolved_or_closed: number;
+  active: number;
+  resolution_rate: number | null;
+  by_status: StatusCount[];
+  cases_with_resolution_time: number;
+  avg_hours_to_resolution: number | null;
+}
+
+export interface IntelligenceMetrics {
+  total_cases: number;
+  active_investigations: number;
+  critical_cases: number;
+  high_cases: number;
+  case_exposure_amount: number;
+  suspicious_transaction_count: number;
+  suspicious_transaction_amount: number;
+  mule_accounts: number;
+  connected_networks: number;
+  resolution: ResolutionStats;
+}
+
+export interface PillarMeans {
+  cyber: number | null;
+  financial: number | null;
+  network: number | null;
+  overall: number | null;
+}
+
+export interface SeverityBucket {
+  severity: string;
+  count: number;
+  percentage: number | null;
+  pillars: PillarMeans | null;
+}
+
+export interface CategoryBucket {
+  recommended_action: string;
+  band: string;
+  severity: string;
+  count: number;
+  percentage: number | null;
+}
+
+export interface TrendBucket {
+  start: string;
+  case_count: number;
+  critical_count: number;
+  high_count: number;
+  avg_risk_score: number | null;
+  max_risk_score: number | null;
+  total_amount: number | null;
+}
+
+export interface RiskAnalytics {
+  by_severity: SeverityBucket[];
+  pillars_overall: PillarMeans | null;
+  by_category: CategoryBucket[];
+  uncategorised_cases: number;
+  trend: { granularity: "day" | "week"; buckets: TrendBucket[] };
+}
+
+export interface ConnectedAccount {
+  account_id: string;
+  mule_probability: number;
+  mule_network_id: string | null;
+  fan_in: number;
+  fan_out: number;
+  connections: number;
+  inflow_amount: number;
+  outflow_amount: number;
+  transaction_count: number;
+  case_count: number;
+}
+
+export interface NetworkActivity {
+  mule_network_id: string;
+  case_count: number;
+  suspect_account_count: number;
+  transaction_count: number;
+  inflow_amount: number;
+}
+
+export interface ChannelPattern {
+  channel: string;
+  transaction_count: number;
+  amount: number;
+}
+
+export interface HopPattern {
+  hop_number: number;
+  transaction_count: number;
+  amount: number;
+}
+
+export interface CircularCycle {
+  accounts: string[];
+  length: number;
+  case_ids: string[];
+}
+
+export interface NetworkIntelligence {
+  mule_probability_threshold: number;
+  fan_threshold: number;
+  top_accounts: ConnectedAccount[];
+  suspect_account_count: number;
+  fan_in_accounts: number;
+  fan_out_accounts: number;
+  pass_through_accounts: number;
+  networks: NetworkActivity[];
+  channels: ChannelPattern[];
+  hops: HopPattern[];
+  circular: {
+    cases_with_cycles: number;
+    distinct_cycles: number;
+    accounts_in_cycles: number;
+    cycles: CircularCycle[];
+  };
+}
+
+export interface AnalyticsResponse {
+  filters: AnalyticsFilters;
+  available: AnalyticsAvailability;
+  case_count: number;
+  intelligence: IntelligenceMetrics;
+  risk: RiskAnalytics;
+  network: NetworkIntelligence;
+}

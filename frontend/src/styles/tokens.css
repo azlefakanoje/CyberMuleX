@@ -1,5 +1,5 @@
 /*
- * CyberMule X design tokens — "plum noir" identity.
+ * CyberMule X design tokens — "deep navy" command-center identity (restrained blue and cyan).
  *
  * Layer 1 (--palette-*) holds the raw brand colours and is the only place hex values for the
  * identity appear. Layer 2 (--color-*, --surface-*, --shadow-*, …) maps them to semantic roles;
@@ -9,60 +9,60 @@
   color-scheme: dark;
 
   /* ------------------------------------------------------------ palette */
-  --palette-ink: #0b090d;        /* deep background */
-  --palette-night: #171219;      /* secondary background */
-  --palette-plum: #29202b;       /* card background */
-  --palette-mauve: #493449;      /* muted mauve */
-  --palette-dusk: #98739a;       /* dusty purple */
-  --palette-lavender: #c99bcb;   /* soft lavender */
-  --palette-mist: #e9dceb;       /* pale lavender */
-  --palette-text: #f5f0f5;       /* primary text */
-  --palette-text-dim: #8b858e;   /* secondary text */
+  --palette-ink: #050912;        /* deep navy background */
+  --palette-night: #0a1220;      /* secondary background */
+  --palette-navy: #0f1a2c;       /* card background */
+  --palette-slate: #1c2b42;      /* muted slate blue */
+  --palette-steel: #5d7a9c;      /* steel blue */
+  --palette-cyan: #56c2e6;       /* restrained cyan accent */
+  --palette-ice: #dbeefa;        /* pale ice blue */
+  --palette-text: #eef3f8;       /* primary text */
+  --palette-text-dim: #8794a7;   /* secondary text */
 
   /* ------------------------------------------------------------ surfaces */
   --color-bg: var(--palette-ink);
   --color-bg-elevated: var(--palette-night);
-  --color-surface-solid: var(--palette-plum);
-  --color-surface: rgb(41 32 43 / 0.55);          /* glass card (plum) */
-  --color-surface-raised: rgb(73 52 73 / 0.34);   /* chips, secondary buttons (mauve) */
-  --color-surface-hover: rgb(73 52 73 / 0.55);
-  --color-surface-sunken: rgb(11 9 13 / 0.55);    /* fields inside cards */
+  --color-surface-solid: var(--palette-navy);
+  --color-surface: rgb(15 26 44 / 0.62);          /* glass card (navy) */
+  --color-surface-raised: rgb(28 43 66 / 0.45);   /* chips, secondary buttons (slate) */
+  --color-surface-hover: rgb(28 43 66 / 0.72);
+  --color-surface-sunken: rgb(5 9 18 / 0.55);    /* fields inside cards */
   --glass-blur: 18px;
-  --glass-highlight: linear-gradient(180deg, rgb(233 220 235 / 0.055), rgb(233 220 235 / 0) 42%);
+  --glass-highlight: linear-gradient(180deg, rgb(219 238 250 / 0.055), rgb(219 238 250 / 0) 42%);
 
   /* ------------------------------------------------------------ lines */
-  --color-border: rgb(233 220 235 / 0.08);
-  --color-border-strong: rgb(233 220 235 / 0.15);
-  --color-border-accent: rgb(201 155 203 / 0.42);
-  --color-divider: rgb(233 220 235 / 0.06);
+  --color-border: rgb(219 238 250 / 0.08);
+  --color-border-strong: rgb(219 238 250 / 0.15);
+  --color-border-accent: rgb(86 194 230 / 0.42);
+  --color-divider: rgb(219 238 250 / 0.06);
 
   /* ------------------------------------------------------------ text */
   --color-text: var(--palette-text);
-  --color-text-soft: #c9bfcb;                     /* body copy on glass, between primary and secondary */
+  --color-text-soft: #c2cddb;                     /* body copy on glass, between primary and secondary */
   --color-text-secondary: var(--palette-text-dim);
   --color-text-muted: var(--palette-text-dim);
-  --color-text-on-accent: #1a121b;
+  --color-text-on-accent: #04121c;
 
   /* ------------------------------------------------------------ accents */
-  --color-accent: var(--palette-lavender);
-  --color-accent-strong: var(--palette-mist);
-  --color-accent-muted: var(--palette-dusk);
-  --color-accent-soft: rgb(201 155 203 / 0.13);
-  --gradient-accent: linear-gradient(135deg, var(--palette-mist) 0%, var(--palette-lavender) 58%, var(--palette-dusk) 100%);
-  --gradient-accent-text: linear-gradient(100deg, var(--palette-mist) 0%, var(--palette-lavender) 65%, #dba5c8 100%);
-  --gradient-hairline: linear-gradient(90deg, transparent, rgb(201 155 203 / 0.45), transparent);
+  --color-accent: var(--palette-cyan);
+  --color-accent-strong: var(--palette-ice);
+  --color-accent-muted: var(--palette-steel);
+  --color-accent-soft: rgb(86 194 230 / 0.13);
+  --gradient-accent: linear-gradient(135deg, var(--palette-ice) 0%, var(--palette-cyan) 58%, var(--palette-steel) 100%);
+  --gradient-accent-text: linear-gradient(100deg, var(--palette-ice) 0%, var(--palette-cyan) 65%, #7aa7ff 100%);
+  --gradient-hairline: linear-gradient(90deg, transparent, rgb(86 194 230 / 0.45), transparent);
 
   /* ------------------------------------------------------------ ambient lighting (decorative only) */
-  --ambient-plum: rgb(152 115 154 / 0.2);
-  --ambient-rose: rgb(214 128 170 / 0.12);
-  --ambient-lavender: rgb(201 155 203 / 0.1);
+  --ambient-blue: rgb(47 111 190 / 0.2);
+  --ambient-cyan: rgb(86 194 230 / 0.1);
+  --ambient-indigo: rgb(122 140 255 / 0.08);
 
   /* ------------------------------------------------------------ severity (data meaning, not brand) */
   --sev-critical: #f0668a;
   --sev-high: #f0a467;
   --sev-medium: #e5c76f;
   --sev-low: #72cfa9;
-  --sev-info: #a79eb0;
+  --sev-info: #94a3b8;
 
   /* ------------------------------------------------------------ response tiers (recommended action) */
   --tier-monitor: #72cfa9;
@@ -71,6 +71,38 @@
   --tier-hold: #f0a467;
   --tier-block: #f0668a;
   --tier-unknown: var(--sev-info);
+
+  /* ------------------------------------------------------------ evidence entities (graph node types) */
+  --entity-user: var(--palette-ice);
+  --entity-account: var(--palette-cyan);
+  --entity-device: #b49cf2;
+  --entity-ip: #e5c76f;
+  --entity-beneficiary: #f0a467;
+  --entity-transaction: #94a3b8;
+  --entity-unknown: var(--palette-steel);
+
+  /* ------------------------------------------------------------ investigation status (case lifecycle) */
+  --status-open: #c2cddb;
+  --status-investigating: var(--palette-cyan);
+  --status-escalated: #f0a467;
+  --status-resolved: #72cfa9;
+  --status-closed: #8794a7;
+
+  /* ------------------------------------------------------------ charts (categorical slots, in fixed order)
+     Validated with the dataviz palette validator on #050912, #0a1220 and #0f1a2c, all pairs:
+     worst CVD ΔE 12.8, normal-vision ΔE 19.4, every slot >= 3:1 against the surface. */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-grid: rgb(219 238 250 / 0.07);
+  --chart-axis: rgb(219 238 250 / 0.16);
+  --chart-crosshair: rgb(219 238 250 / 0.35);
+
+  /* ------------------------------------------------------------ attack stages (timeline / chain) */
+  --stage-takeover: #8fb3e8;
+  --stage-transfer: #f0a467;
+  --stage-mule: #f0668a;
+  --stage-other: var(--palette-steel);
 
   /* ------------------------------------------------------------ status */
   --color-ok: var(--sev-low);
@@ -113,16 +145,16 @@
   --radius-xl: 24px;
   --radius-pill: 999px;
   --shadow-card:
-    inset 0 1px 0 rgb(245 240 245 / 0.05),
+    inset 0 1px 0 rgb(238 243 248 / 0.05),
     0 1px 2px rgb(0 0 0 / 0.35),
     0 24px 48px -28px rgb(0 0 0 / 0.85);
   --shadow-card-hover:
-    inset 0 1px 0 rgb(245 240 245 / 0.07),
+    inset 0 1px 0 rgb(238 243 248 / 0.07),
     0 1px 2px rgb(0 0 0 / 0.35),
     0 30px 60px -30px rgb(0 0 0 / 0.9),
-    0 0 0 1px rgb(201 155 203 / 0.07);
-  --shadow-accent: 0 10px 28px -14px rgb(201 155 203 / 0.5);
-  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px rgb(201 155 203 / 0.75);
+    0 0 0 1px rgb(86 194 230 / 0.07);
+  --shadow-accent: 0 10px 28px -14px rgb(86 194 230 / 0.5);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px rgb(86 194 230 / 0.75);
 
   /* ------------------------------------------------------------ motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);

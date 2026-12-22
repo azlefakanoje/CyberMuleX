@@ -1,7 +1,9 @@
 import type { CaseListItem, CaseSortField, SortOrder } from "../../api/types";
+import { CaseStatusBadge } from "../../components/cases/CaseStatusBadge";
+import { DateTime } from "../../components/ui/DateTime";
 import { ActionTag, CaseLinkAction, RiskScore } from "../../components/cases/CaseCells";
 import { SeverityBadge } from "../../components/ui/SeverityBadge";
-import { formatInr, formatRecordedDateTime } from "../../utils/format";
+import { formatInr } from "../../utils/format";
 
 export interface CasesTableProps {
   items: CaseListItem[];
@@ -85,10 +87,10 @@ export function CasesTable({ items, sortBy, order, onSort, resolveCaseHref, unav
               </th>
               <td><SeverityBadge severity={item.severity} /></td>
               <td className="num"><RiskScore score={item.risk_score} action={item.recommended_action} /></td>
-              <td><span className="pill">{item.status}</span></td>
+              <td><CaseStatusBadge status={item.status} /></td>
               <td><ActionTag action={item.recommended_action} /></td>
               <td className="num mono">{formatInr(item.total_amount)}</td>
-              <td className="nowrap">{formatRecordedDateTime(item.opened_at)}</td>
+              <td className="nowrap"><DateTime value={item.opened_at} /></td>
               <td className="actions-cell">
                 <CaseLinkAction
                   caseId={item.case_id}

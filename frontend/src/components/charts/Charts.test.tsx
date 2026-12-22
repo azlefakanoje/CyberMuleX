@@ -170,3 +170,48 @@ describe("DataTableView", () => {
     expect(within(table).getByRole("cell", { name: "2" })).toBeTruthy();
   });
 });
+
+describe("narrow charts", () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ key: `d${i}`, axisLabel: `${i + 1} Dec`, title: `${i + 1} Dec 2026`, value: i % 4 }));
+
+  it("scrolls instead of shrinking hit areas below 24 px, and says so", () => {
+    // jsdom has no layout: the chart falls back to a 640 px container.
+    render(<ColumnChart label="Many days" points={many} valueName="Cases" format={String} integer />);
+    const svg = screen.getByRole("group", { name: "Many days" });
+    expect(Number(svg.getAttribute("width"))).toBe(44 + 12 + 30 * 24);
+    expect(svg.parentElement!.className).toBe("chart__scroll");
+    expect(Number(screen.getByTestId("column-d0").querySelector(".chart__hit")!.getAttribute("width"))).toBeGreaterThanOrEqual(24);
+    expect(screen.getByText("Scroll sideways to see all 30 periods.")).toBeTruthy();
+  });
+
+  it("does not scroll or show the hint when everything fits", () => {
+    render(<ColumnChart label="Few days" points={many.slice(0, 5)} valueName="Cases" format={String} integer />);
+    expect(screen.getByRole("group", { name: "Few days" }).getAttribute("width")).toBe("640");
+    expect(screen.queryByText(/Scroll sideways/)).toBeNull();
+  });
+
+  it("keeps the tooltip over its column while the chart is scrolled", () => {
+    render(<ColumnChart label="Many days" points={many} valueName="Cases" format={String} integer />);
+    const scroller = document.querySelector(".chart__scroll") as HTMLElement;
+    fireEvent.focus(screen.getByTestId("column-d10"));
+    const before = parseFloat((document.querySelector(".chart-tip") as HTMLElement).style.left);
+    scroller.scrollLeft = 100;
+    fireEvent.scroll(scroller);
+    fireEvent.focus(screen.getByTestId("column-d10"));
+    const after = parseFloat((document.querySelector(".chart-tip") as HTMLElement).style.left);
+    expect(before - after).toBeCloseTo(100);
+  });
+
+  it("applies the same rule to line charts", () => {
+    render(
+      <LineChart
+        label="Trend"
+        x={many.map((p) => ({ key: p.key, axisLabel: p.axisLabel, title: p.title }))}
+        format={fmt}
+        series={[{ key: "a", name: "A", color: "red", values: many.map((p) => p.value) }]}
+      />,
+    );
+    expect(Number(screen.getByRole("group", { name: "Trend" }).getAttribute("width"))).toBe(44 + 16 + 30 * 24);
+    expect(screen.getByText("Scroll sideways to see all 30 periods.")).toBeTruthy();
+  });
+});

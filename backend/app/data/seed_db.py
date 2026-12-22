@@ -40,6 +40,8 @@ def _to_py_dt(value: object) -> datetime:
 
 
 def ensure_demo_investigator(db: Session) -> None:
+    if not settings.seed_demo_investigator:
+        return
     existing = (
         db.query(AuthUser)
         .filter(AuthUser.username == settings.demo_investigator_username)

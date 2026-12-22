@@ -65,7 +65,7 @@ export type QueryScalar = string | number | boolean | null | undefined;
 export type QueryValue = QueryScalar | readonly QueryScalar[];
 
 export interface RequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   query?: Record<string, QueryValue>;
   signal?: AbortSignal;
@@ -110,6 +110,7 @@ function statusFallbackMessage(status: number): string {
   if (status === 403) return "You do not have access to this resource.";
   if (status === 404) return "The requested resource was not found.";
   if (status === 422) return "The request was not valid.";
+  if (status === 429) return "Too many attempts. Wait a moment and try again.";
   if (status === 503) return "The service is temporarily unavailable. Please retry shortly.";
   if (status >= 500) return "The server could not complete the request.";
   return `Request failed (HTTP ${status}).`;
@@ -183,6 +184,27 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     throw new ApiError("The API returned a response that could not be read.", response.status, "invalid-response");
   }
   return parsed as T;
+}
+
+/**
+ * Best-effort server-side sign-out: revokes the current token's session (POST /api/auth/logout).
+ * Reads the token synchronously, never ends the local session itself and never throws, so callers can
+ * clear local state immediately afterwards. Skipped when there is no token or it has already expired.
+ */
+export function revokeSessionOnServer(): void {
+  const token = accessToken;
+  if (token === null || (accessTokenExpiresAt !== null && Date.now() >= accessTokenExpiresAt)) return;
+  try {
+    void fetch(buildUrl("/api/auth/logout"), {
+      method: "POST",
+      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+      credentials: "omit",
+      cache: "no-store",
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // fetch unavailable: the token still expires on its own.
+  }
 }
 
 /** Human-readable message for any error thrown while loading data. */

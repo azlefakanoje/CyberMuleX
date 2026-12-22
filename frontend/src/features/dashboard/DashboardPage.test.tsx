@@ -149,7 +149,8 @@ describe("dashboard: data loading", () => {
     storeSession();
     const { unmount } = renderApp();
     await screen.findByText("Loading overview metrics…");
-    expect(signals).toHaveLength(3);
+    // The requests start in effects that run after the loading text renders; wait for them (was racy under load).
+    await waitFor(() => expect(signals).toHaveLength(3));
     expect(signals.some((s) => s.aborted)).toBe(false);
     unmount();
     expect(signals.every((s) => s.aborted)).toBe(true);

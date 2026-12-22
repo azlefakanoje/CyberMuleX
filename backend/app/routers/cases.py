@@ -77,7 +77,7 @@ def _order_by(sort: Optional[str], sort_by: Optional[str], order: Optional[str])
     if sort is not None:
         if sort_by is not None or order is not None:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=422,
                 detail="Use either 'sort' (legacy) or 'sort_by'/'order', not both.",
             )
         return _SORTS[sort]

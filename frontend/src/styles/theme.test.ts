@@ -5,16 +5,17 @@ import { describe, expect, it } from "vitest";
 const tokensCss = readFileSync(`${import.meta.dirname}/tokens.css`, "utf8");
 const globalCss = readFileSync(`${import.meta.dirname}/global.css`, "utf8");
 
+// The user-approved identity: black, plum, mauve and soft lavender.
 const PALETTE = {
-  "--palette-ink": "#050912",
-  "--palette-night": "#0a1220",
-  "--palette-navy": "#0f1a2c",
-  "--palette-slate": "#1c2b42",
-  "--palette-steel": "#5d7a9c",
-  "--palette-cyan": "#56c2e6",
-  "--palette-ice": "#dbeefa",
-  "--palette-text": "#eef3f8",
-  "--palette-text-dim": "#8794a7",
+  "--palette-ink": "#0b090d",
+  "--palette-night": "#171219",
+  "--palette-plum": "#29202b",
+  "--palette-mauve": "#493449",
+  "--palette-dusk": "#98739a",
+  "--palette-lavender": "#c99bcb",
+  "--palette-mist": "#e9dceb",
+  "--palette-text": "#f5f0f5",
+  "--palette-text-dim": "#8b858e",
 };
 
 /** WCAG 2.x contrast ratio of two #rrggbb colours. */
@@ -61,32 +62,54 @@ describe("design tokens", () => {
   it("maps the semantic roles onto the palette", () => {
     expect(tokensCss).toMatch(/--color-bg:\s*var\(--palette-ink\);/);
     expect(tokensCss).toMatch(/--color-bg-elevated:\s*var\(--palette-night\);/);
-    expect(tokensCss).toMatch(/--color-surface-solid:\s*var\(--palette-navy\);/);
+    expect(tokensCss).toMatch(/--color-surface-solid:\s*var\(--palette-plum\);/);
     expect(tokensCss).toMatch(/--color-text:\s*var\(--palette-text\);/);
-    expect(tokensCss).toMatch(/--color-text-secondary:\s*var\(--palette-text-dim\);/);
-    expect(tokensCss).toMatch(/--color-accent:\s*var\(--palette-cyan\);/);
+    expect(tokensCss).toMatch(/--color-accent:\s*var\(--palette-lavender\);/);
+    expect(tokensCss).toMatch(/--color-accent-strong:\s*var\(--palette-mist\);/);
+    expect(tokensCss).toMatch(/--color-accent-muted:\s*var\(--palette-dusk\);/);
   });
 
-  it("no longer contains the previous plum identity", () => {
-    const plumHex = ["#0b090d", "#171219", "#29202b", "#493449", "#98739a", "#c99bcb", "#e9dceb", "#f5f0f5", "#8b858e", "#dba5c8"];
-    const plumRgb = ["rgb(233 220 235", "rgb(201 155 203", "rgb(73 52 73", "rgb(11 9 13", "rgb(41 32 43", "rgb(152 115 154", "rgb(214 128 170"];
-    for (const old of [...plumHex, ...plumRgb, "--palette-plum", "--palette-lavender", "--palette-mauve"]) {
+  it("no longer contains the navy/cyan identity anywhere in the stylesheets", () => {
+    const navyHex = ["#050912", "#0a1220", "#0f1a2c", "#1c2b42", "#5d7a9c", "#56c2e6", "#dbeefa", "#eef3f8", "#8794a7", "#338ced", "#7aa7ff"];
+    const navyRgb = ["rgb(86 194 230", "rgb(219 238 250", "rgb(5 9 18", "rgb(28 43 66", "rgb(10 18 32", "rgb(238 243 248", "rgb(4 18 28", "rgb(47 111 190"];
+    const navyNames = ["--palette-navy", "--palette-slate", "--palette-steel", "--palette-cyan", "--palette-ice", "--ambient-blue", "--ambient-cyan"];
+    for (const old of [...navyHex, ...navyRgb, ...navyNames]) {
       expect(tokensCss.toLowerCase()).not.toContain(old);
       expect(globalCss.toLowerCase()).not.toContain(old);
     }
   });
 
   it("keeps text and data colours readable (WCAG AA, 4.5:1) on every background", () => {
-    const backgrounds = [token("--palette-ink"), token("--palette-night"), token("--palette-navy"), token("--palette-slate")];
+    // Solid backgrounds plus the composited glass surfaces text actually sits on.
+    const backgrounds = [
+      token("--palette-ink"),
+      token("--palette-night"),
+      token("--palette-plum"),
+      "#1c161e", // glass card: plum at 55% over ink
+      "#2b202d", // raised chip: mauve at 34% over the glass card
+      "#352636", // hovered chip: mauve at 55% over the glass card
+    ];
     const foregrounds = [
       token("--palette-text"),
-      token("--palette-text-dim"),
-      token("--palette-cyan"),
+      token("--color-text-soft"),
+      token("--color-text-secondary"),
+      token("--palette-lavender"),
+      token("--palette-mist"),
       ...["critical", "high", "medium", "low", "info"].map((l) => token(`--sev-${l}`)),
     ];
     for (const bg of backgrounds) {
       for (const fg of foregrounds) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("keeps the dim palette tone readable where it is used as page-level text (ink and night)", () => {
+    for (const bg of [token("--palette-ink"), token("--palette-night")]) {
+      expect(contrast(token("--palette-text-dim"), bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("gives the accent and on-accent text enough contrast for buttons", () => {
+    expect(contrast(token("--color-text-on-accent"), token("--palette-lavender"))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps a distinct colour for every severity level", () => {
@@ -125,5 +148,26 @@ describe("motion", () => {
     for (const declaration of entrances) {
       expect(declaration).toMatch(/backwards;$/);
     }
+  });
+});
+
+describe("browser QA guards", () => {
+  it("always shows keyboard focus on interactive components, even those with their own shadow", () => {
+    const rule = globalCss.match(/:is\(([^)]*)\):focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\)/);
+    expect(rule).not.toBeNull();
+    for (const cls of [".btn", ".nav__link", ".tabs__tab", ".segmented__btn", ".pick", ".back-link"]) {
+      expect(rule![1]).toContain(cls);
+    }
+  });
+
+  it("gives focused form fields a solid accent border", () => {
+    expect(globalCss).toMatch(/\.field__input:focus \{[^}]*border-color: var\(--color-accent\);/);
+    expect(globalCss).toMatch(/\.date-input:focus-within \{/);
+  });
+
+  it("makes scroll containers the containing block so hidden labels cannot widen the page", () => {
+    const block = globalCss.match(/((?:\.[\w-]+,\s*)+\.chart__scroll)\s*\{\s*position: relative;/);
+    expect(block).not.toBeNull();
+    for (const cls of [".table-wrap", ".chart-data__wrap", ".graph__canvas"]) expect(block![1]).toContain(cls);
   });
 });

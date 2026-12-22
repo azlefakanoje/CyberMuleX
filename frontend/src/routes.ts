@@ -4,7 +4,10 @@ export const ROUTES = {
   cases: "/cases",
   caseDetail: "/cases/:caseId",
   intelligence: "/intelligence",
+  models: "/models",
   status: "/status",
+  account: "/account",
+  admin: "/admin",
 } as const;
 
 /** Path of the case investigation screen for a case. */

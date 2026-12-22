@@ -1,0 +1,20 @@
+# Production (Render) runtime dependencies: exactly what the API imports when it serves requests.
+# Same pins as requirements.txt. Training and analysis libraries (scipy, scikit-learn, xgboost, shap,
+# joblib) and test tools are deliberately left out: production never retrains models, and the stored
+# model outputs are read from the database and JSON artifacts. Local development and tests keep using
+# requirements.txt.
+fastapi==0.168.4
+starlette==1.11.2
+uvicorn[standard]==0.34.0
+pydantic==2.10.6
+pydantic-settings==2.7.1
+sqlalchemy==2.0.38
+psycopg2-binary==2.9.10
+python-dotenv==1.2.4
+PyJWT==2.15.1
+cryptography==51.0.1
+bcrypt==4.2.1
+python-multipart==0.0.37
+numpy==2.1.3
+pandas==2.2.3
+networkx==3.4.2

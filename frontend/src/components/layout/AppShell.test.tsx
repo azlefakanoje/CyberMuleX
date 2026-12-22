@@ -13,6 +13,8 @@ function authValue(overrides: Partial<AuthContextValue> = {}): AuthContextValue 
     expiresAt: Date.now() + 3_600_000,
     notice: null,
     login: vi.fn(),
+    completeSignIn: vi.fn(),
+    refreshInvestigator: vi.fn(),
     logout: vi.fn(),
     ...overrides,
   };
@@ -74,5 +76,21 @@ describe("AmbientBackdrop", () => {
     expect(backdrop.getAttribute("aria-hidden")).toBe("true");
     expect(backdrop.querySelectorAll("a, button, input, [tabindex]").length).toBe(0);
     expect(backdrop.textContent).toBe("");
+  });
+
+  it("scrolls the active section into view in the navigation (narrow screens scroll the nav)", () => {
+    const calls: Array<{ el: Element; opts: unknown }> = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element, opts?: unknown) {
+      calls.push({ el: this, opts });
+    } as typeof Element.prototype.scrollIntoView;
+    try {
+      renderShell();
+      expect(calls.length).toBeGreaterThan(0);
+      expect(calls.at(-1)!.el.textContent).toContain("System status");
+      expect(calls.at(-1)!.opts).toEqual({ block: "nearest", inline: "nearest" });
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 });

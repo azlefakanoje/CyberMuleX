@@ -45,12 +45,101 @@ export interface LoginRequest {
   password: string;
 }
 
+export type Permission = "cases:read" | "workflow:write" | "cases:close" | "users:manage" | "audit:read";
+export type AccountRestriction = "password_change_required" | "mfa_enrollment_required";
+
 export interface Investigator {
   id: number;
   username: string;
   full_name: string;
   role: string;
   created_at: IsoDateTime;
+  /** Account-security state; optional so older stored sessions still parse (refreshed via /api/auth/me). */
+  permissions?: Permission[];
+  mfa_enabled?: boolean;
+  must_change_password?: boolean;
+  mfa_enrollment_required?: boolean;
+  /** When set, only account-security endpoints work until the user resolves it. */
+  restriction?: AccountRestriction | null;
+}
+
+/** POST /api/auth/login when the account has MFA: send challenge_token to /api/auth/mfa/verify. */
+export interface MfaChallengeResponse {
+  mfa_required: true;
+  challenge_token: string;
+  expires_at: IsoDateTime;
+}
+
+export interface MfaVerifyRequest {
+  challenge_token: string;
+  code?: string;
+  recovery_code?: string;
+}
+
+export interface MfaStatus {
+  mfa_enabled: boolean;
+  setup_pending: boolean;
+  required_for_role: boolean;
+  recovery_codes_remaining: number;
+}
+
+export interface MfaSetupResponse {
+  secret: string;
+  otpauth_uri: string;
+  issuer: string;
+  account_name: string;
+}
+
+export interface RecoveryCodesResponse {
+  recovery_codes: string[];
+}
+
+export interface AuthSessionInfo {
+  id: string;
+  created_at: IsoDateTime;
+  expires_at: IsoDateTime;
+  client_ip: string | null;
+  user_agent: string | null;
+  mfa_verified: boolean;
+  current: boolean;
+}
+
+export interface AdminUser {
+  id: number;
+  username: string;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  must_change_password: boolean;
+  mfa_enabled: boolean;
+  locked: boolean;
+  locked_until: IsoDateTime | null;
+  last_login_at: IsoDateTime | null;
+  created_at: IsoDateTime;
+  active_sessions: number;
+}
+
+export interface AdminUserList {
+  users: AdminUser[];
+  roles: { role: string; label: string }[];
+}
+
+export interface AuthEventRecord {
+  id: number;
+  created_at: IsoDateTime;
+  event_type: string;
+  outcome: "success" | "failure" | "blocked" | "info";
+  user_id: number | null;
+  username: string | null;
+  actor_user_id: number | null;
+  client_ip: string | null;
+  user_agent: string | null;
+  detail: string;
+}
+
+export interface AuthEventList {
+  events: AuthEventRecord[];
+  total: number;
 }
 
 export interface TokenResponse {
@@ -496,4 +585,184 @@ export interface AnalyticsResponse {
   intelligence: IntelligenceMetrics;
   risk: RiskAnalytics;
   network: NetworkIntelligence;
+}
+
+// ---------------------------------------------------------------- model intelligence (Phase 7)
+/** All metrics below are measured on synthetic data against generator labels — never real-world performance. */
+export interface ModelArtifact {
+  name: string;
+  status: "AVAILABLE" | "MISSING" | "EMPTY";
+  size_bytes: number | null;
+  modified_at: IsoDateTime | null;
+  sha256: string | null;
+}
+
+export interface ModelCard {
+  key: string;
+  name: string;
+  task: "anomaly_detection" | "mule_detection" | "validation";
+  role: "IN_USE" | "CANDIDATE" | "VALIDATION";
+  version: string;
+  trained_at: IsoDateTime | null;
+  learning: string;
+  purpose: string;
+  output: string;
+  feature_count: number;
+  features: string[];
+  status: "AVAILABLE" | "ARTIFACT_MISSING" | "OUT_OF_SYNC";
+  artifacts: ModelArtifact[];
+  details: Record<string, unknown>;
+}
+
+export interface EvaluatedModel {
+  model_name: string;
+  is_selected: boolean;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+  roc_auc: number | null;
+  pr_auc: number | null;
+  confusion_matrix: number[][] | null;
+  cv_f1_mean: number | null;
+  cv_roc_auc_mean: number | null;
+}
+
+export interface EvaluationRegime {
+  key: string;
+  task: "anomaly_detection" | "mule_detection";
+  title: string;
+  method: string;
+  rigor: "optimistic" | "moderate" | "conservative";
+  recommended: boolean;
+  caveat: string;
+  source_artifact: string;
+  generated_at: IsoDateTime | null;
+  sample_count: number | null;
+  positive_count: number | null;
+  data: "synthetic";
+  label_source: string;
+  models: EvaluatedModel[];
+}
+
+export interface SyncCheck {
+  key: string;
+  label: string;
+  status: "IN_SYNC" | "OUT_OF_SYNC" | "UNAVAILABLE";
+  checked: number;
+  mismatched: number;
+  artifact_rows: number;
+}
+
+export interface GlobalImportance {
+  key: string;
+  title: string;
+  note: string;
+  features: Array<{ feature: string; label: string; mean_abs_shap: number | null }>;
+}
+
+export interface FeatureDoc {
+  feature: string;
+  label: string;
+  description: string;
+  post_login?: boolean;
+}
+
+export interface ModelOverviewResponse {
+  generated_at: IsoDateTime;
+  data_notice: string;
+  selected_mule_model: string | null;
+  models: ModelCard[];
+  evaluations: EvaluationRegime[];
+  sync_checks: SyncCheck[];
+  global_importance: GlobalImportance[];
+  features: { mule: FeatureDoc[]; anomaly: FeatureDoc[] };
+  limitations: Array<{ key: string; title: string; detail: string }>;
+}
+
+export interface ScoredAccount {
+  account_id: string;
+  mule_probability: number;
+  flagged: boolean;
+  mule_network_id: string | null;
+  split: "train" | "test" | null;
+  case_count: number;
+}
+
+export interface ScoredAccountList {
+  total: number;
+  threshold: number;
+  items: ScoredAccount[];
+}
+
+export interface AccountExplanation {
+  account_id: string;
+  account_type: string;
+  mule_network_id: string | null;
+  model_name: string | null;
+  explainer_type: string | null;
+  mule_probability: number;
+  threshold: number;
+  prediction: "FLAGGED" | "NOT_FLAGGED";
+  split: "train" | "test" | null;
+  base_value: number | null;
+  reasons: Array<{
+    feature: string;
+    label: string;
+    description: string;
+    value: number | null;
+    shap_value: number;
+    direction: "INCREASES_RISK" | "DECREASES_RISK";
+  }>;
+  reasons_are_partial: boolean;
+  feature_count: number;
+  candidate_probabilities: Array<{ model_name: string; probability: number }>;
+  linked_cases: Array<{ case_id: string; status: string }>;
+  explanation_available: boolean;
+}
+
+export interface ScoredLogin {
+  login_id: string;
+  account_id: string;
+  timestamp: IsoDateTime;
+  anomaly_score: number;
+  flagged: boolean;
+  case_id: string | null;
+}
+
+export interface ScoredLoginList {
+  total: number;
+  flag_threshold: number | null;
+  items: ScoredLogin[];
+}
+
+export interface AnomalyFactor {
+  feature: string;
+  label: string;
+  description: string;
+  kind: "flag" | "number";
+  value: number;
+  population_share: number | null;
+  percentile: number | null;
+  unusual: boolean;
+  comparison: string;
+  post_login: boolean;
+}
+
+export interface LoginExplanation {
+  login_id: string;
+  account_id: string;
+  timestamp: IsoDateTime;
+  login_hour: number;
+  location: string;
+  anomaly_score: number;
+  flagged: boolean;
+  flag_threshold: number | null;
+  rank: number;
+  population: number;
+  case_id: string | null;
+  model_name: string;
+  method: string;
+  unusual_rule: string;
+  factors: AnomalyFactor[];
+  explanation_available: boolean;
 }

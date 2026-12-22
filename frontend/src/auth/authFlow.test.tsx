@@ -191,7 +191,7 @@ describe("authentication flow", () => {
     mockFetch(fakeBackend());
     storeSession();
     renderApp("/no-such-page");
-    expect(await screen.findByText("Page not found")).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeTruthy();
   });
 
   it("never writes the token or password to the console during the full flow", async () => {

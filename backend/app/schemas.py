@@ -48,6 +48,12 @@ class InvestigatorOut(BaseModel):
     full_name: str
     role: str
     created_at: datetime
+    # Account security state (filled by app.routers.auth.investigator_out).
+    permissions: List[str] = []
+    mfa_enabled: bool = False
+    must_change_password: bool = False
+    mfa_enrollment_required: bool = False
+    restriction: Optional[Literal["password_change_required", "mfa_enrollment_required"]] = None
 
 
 class TokenResponse(BaseModel):
@@ -56,6 +62,151 @@ class TokenResponse(BaseModel):
     expires_at: datetime
     expires_in_seconds: int
     investigator: InvestigatorOut
+
+
+class MfaChallengeResponse(BaseModel):
+    """Password accepted; a second factor is required. Send `challenge_token` to POST /api/auth/mfa/verify."""
+
+    mfa_required: Literal[True] = True
+    challenge_token: str
+    expires_at: datetime
+
+
+_USERNAME_PATTERN = r"^[a-z0-9][a-z0-9._-]{2,63}$"
+_PASSWORD = Field(min_length=1, max_length=256)
+
+
+class MfaVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    challenge_token: str = Field(min_length=10, max_length=2048)
+    code: Optional[str] = Field(default=None, min_length=6, max_length=10)
+    recovery_code: Optional[str] = Field(default=None, min_length=8, max_length=32)
+
+
+class PasswordConfirmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    password: str = _PASSWORD
+
+
+class MfaCodeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(min_length=6, max_length=10)
+
+
+class MfaProtectedRequest(BaseModel):
+    """Password plus a current TOTP code or an unused recovery code."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    password: str = _PASSWORD
+    code: Optional[str] = Field(default=None, min_length=6, max_length=10)
+    recovery_code: Optional[str] = Field(default=None, min_length=8, max_length=32)
+
+
+class MfaSetupResponse(BaseModel):
+    secret: str
+    otpauth_uri: str
+    issuer: str
+    account_name: str
+
+
+class RecoveryCodesResponse(BaseModel):
+    recovery_codes: List[str]
+
+
+class MfaStatusResponse(BaseModel):
+    mfa_enabled: bool
+    setup_pending: bool
+    required_for_role: bool
+    recovery_codes_remaining: int
+
+
+class PasswordChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = _PASSWORD
+    new_password: str = Field(min_length=1, max_length=256)
+
+
+class SessionOut(BaseModel):
+    id: str
+    created_at: datetime
+    expires_at: datetime
+    client_ip: Optional[str]
+    user_agent: Optional[str]
+    mfa_verified: bool
+    current: bool
+
+
+class SessionListResponse(BaseModel):
+    sessions: List[SessionOut]
+
+
+# ---------------------------------------------------------------- Admin: user management
+class AdminUserOut(BaseModel):
+    id: int
+    username: str
+    full_name: str
+    role: str
+    is_active: bool
+    must_change_password: bool
+    mfa_enabled: bool
+    locked: bool
+    locked_until: Optional[datetime]
+    last_login_at: Optional[datetime]
+    created_at: datetime
+    active_sessions: int
+
+
+class AdminUserListResponse(BaseModel):
+    users: List[AdminUserOut]
+    roles: List[Dict[str, str]]
+
+
+class AdminUserCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(pattern=_USERNAME_PATTERN, description="3-64 characters: lowercase letters, digits, . _ -")
+    full_name: str = Field(min_length=1, max_length=120)
+    role: str = Field(min_length=1, max_length=32)
+    temporary_password: str = Field(min_length=1, max_length=256)
+
+
+class AdminUserUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    full_name: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    role: Optional[str] = Field(default=None, min_length=1, max_length=32)
+    is_active: Optional[bool] = None
+
+
+class AdminPasswordReset(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    temporary_password: str = Field(min_length=1, max_length=256)
+
+
+class AuthEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    event_type: str
+    outcome: str
+    user_id: Optional[int]
+    username: Optional[str]
+    actor_user_id: Optional[int]
+    client_ip: Optional[str]
+    user_agent: Optional[str]
+    detail: str
+
+
+class AuthEventListResponse(BaseModel):
+    events: List[AuthEventOut]
+    total: int
 
 
 # ---------------------------------------------------------------- Health
@@ -558,3 +709,214 @@ class AnalyticsResponse(BaseModel):
     intelligence: IntelligenceMetrics
     risk: RiskAnalytics
     network: NetworkIntelligence
+
+
+# ---------------------------------------------------------------- Phase 7: model intelligence
+class ArtifactOut(BaseModel):
+    name: str = Field(description="Path relative to the artifacts directory.")
+    status: Literal["AVAILABLE", "MISSING", "EMPTY"]
+    size_bytes: Optional[int]
+    modified_at: Optional[datetime]
+    sha256: Optional[str] = Field(description="First 12 hex characters of the file's SHA-256.")
+
+
+class ModelCard(BaseModel):
+    key: str
+    name: str
+    task: Literal["anomaly_detection", "mule_detection", "validation"]
+    role: Literal["IN_USE", "CANDIDATE", "VALIDATION"]
+    version: str
+    trained_at: Optional[datetime]
+    learning: str
+    purpose: str
+    output: str
+    feature_count: int
+    features: List[str]
+    status: Literal["AVAILABLE", "ARTIFACT_MISSING", "OUT_OF_SYNC"]
+    artifacts: List[ArtifactOut]
+    details: Dict[str, Any]
+
+
+class EvaluatedModel(BaseModel):
+    model_name: str
+    is_selected: bool
+    precision: Optional[float]
+    recall: Optional[float]
+    f1: Optional[float]
+    roc_auc: Optional[float]
+    pr_auc: Optional[float]
+    confusion_matrix: Optional[List[List[int]]]
+    cv_f1_mean: Optional[float]
+    cv_roc_auc_mean: Optional[float]
+
+
+class EvaluationRegime(BaseModel):
+    key: str
+    task: Literal["anomaly_detection", "mule_detection"]
+    title: str
+    method: str
+    rigor: Literal["optimistic", "moderate", "conservative"]
+    recommended: bool
+    caveat: str
+    source_artifact: str
+    generated_at: Optional[datetime]
+    sample_count: Optional[int]
+    positive_count: Optional[int]
+    data: Literal["synthetic"]
+    label_source: str
+    models: List[EvaluatedModel]
+
+
+class SyncCheck(BaseModel):
+    key: str
+    label: str
+    status: Literal["IN_SYNC", "OUT_OF_SYNC", "UNAVAILABLE"]
+    checked: int
+    mismatched: int
+    artifact_rows: int
+
+
+class FeatureImportance(BaseModel):
+    feature: str
+    label: str
+    mean_abs_shap: Optional[float]
+
+
+class GlobalImportance(BaseModel):
+    key: str
+    title: str
+    note: str
+    features: List[FeatureImportance]
+
+
+class MuleFeatureDoc(BaseModel):
+    feature: str
+    label: str
+    description: str
+
+
+class AnomalyFeatureDoc(MuleFeatureDoc):
+    post_login: bool
+
+
+class FeatureDocs(BaseModel):
+    mule: List[MuleFeatureDoc]
+    anomaly: List[AnomalyFeatureDoc]
+
+
+class Limitation(BaseModel):
+    key: str
+    title: str
+    detail: str
+
+
+class ModelOverviewResponse(BaseModel):
+    generated_at: datetime
+    data_notice: str
+    selected_mule_model: Optional[str]
+    models: List[ModelCard]
+    evaluations: List[EvaluationRegime]
+    sync_checks: List[SyncCheck]
+    global_importance: List[GlobalImportance]
+    features: FeatureDocs
+    limitations: List[Limitation]
+
+
+class ScoredAccount(BaseModel):
+    account_id: str
+    mule_probability: float
+    flagged: bool
+    mule_network_id: Optional[str]
+    split: Optional[Literal["train", "test"]]
+    case_count: int
+
+
+class ScoredAccountList(BaseModel):
+    total: int
+    threshold: float
+    items: List[ScoredAccount]
+
+
+class ShapReasonOut(BaseModel):
+    feature: str
+    label: str
+    description: str
+    value: Optional[float]
+    shap_value: float
+    direction: Literal["INCREASES_RISK", "DECREASES_RISK"]
+
+
+class CandidateProbability(BaseModel):
+    model_name: str
+    probability: float
+
+
+class LinkedCase(BaseModel):
+    case_id: str
+    status: str
+
+
+class AccountExplanation(BaseModel):
+    account_id: str
+    account_type: str
+    mule_network_id: Optional[str]
+    model_name: Optional[str]
+    explainer_type: Optional[str]
+    mule_probability: float
+    threshold: float
+    prediction: Literal["FLAGGED", "NOT_FLAGGED"]
+    split: Optional[Literal["train", "test"]]
+    base_value: Optional[float]
+    reasons: List[ShapReasonOut]
+    reasons_are_partial: bool
+    feature_count: int
+    candidate_probabilities: List[CandidateProbability]
+    linked_cases: List[LinkedCase]
+    explanation_available: bool
+
+
+class ScoredLogin(BaseModel):
+    login_id: str
+    account_id: str
+    timestamp: datetime
+    anomaly_score: float
+    flagged: bool
+    case_id: Optional[str]
+
+
+class ScoredLoginList(BaseModel):
+    total: int
+    flag_threshold: Optional[float]
+    items: List[ScoredLogin]
+
+
+class AnomalyFactor(BaseModel):
+    feature: str
+    label: str
+    description: str
+    kind: Literal["flag", "number"]
+    value: float
+    population_share: Optional[float]
+    percentile: Optional[float]
+    unusual: bool
+    comparison: str
+    post_login: bool
+
+
+class LoginExplanation(BaseModel):
+    login_id: str
+    account_id: str
+    timestamp: datetime
+    login_hour: int
+    location: str
+    anomaly_score: float
+    flagged: bool
+    flag_threshold: Optional[float]
+    rank: int
+    population: int
+    case_id: Optional[str]
+    model_name: str
+    method: str
+    unusual_rule: str
+    factors: List[AnomalyFactor]
+    explanation_available: bool

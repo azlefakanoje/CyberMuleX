@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { ChartTooltip, useTooltip, type TooltipRow } from "./ChartTooltip";
-import { columnPath, labelIndices, niceTicks } from "./scale";
+import { columnPath, contentWidth, labelIndices, niceTicks } from "./scale";
 import { useChartWidth } from "./useChartWidth";
 
 const defaultTick = (v: number) => (Number.isInteger(v) ? v.toLocaleString("en-IN") : v.toLocaleString("en-IN", { maximumFractionDigits: 1 }));
@@ -35,7 +36,10 @@ export function ColumnChart({ label, points, valueName, format, tickFormat, colo
   const { tip, show, hide } = useTooltip();
   const ticks = niceTicks(Math.max(0, ...points.map((p) => p.value)), 4, integer);
   const top = ticks[ticks.length - 1] ?? 1;
-  const plotW = Math.max(1, width - M.left - M.right);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  // Each period keeps a hit area of at least MIN_BAND px; when that does not fit, the chart scrolls.
+  const svgWidth = contentWidth(width, points.length, M.left + M.right);
+  const plotW = Math.max(1, svgWidth - M.left - M.right);
   const plotH = height - M.top - M.bottom;
   const band = plotW / Math.max(1, points.length);
   const colW = Math.max(2, Math.min(24, band - 2));
@@ -44,7 +48,8 @@ export function ColumnChart({ label, points, valueName, format, tickFormat, colo
 
   return (
     <div className="chart" ref={ref} onPointerLeave={hide}>
-      <svg width={width} height={height} role="group" aria-label={label} className="chart__svg">
+      <div className="chart__scroll" onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}>
+        <svg width={svgWidth} height={height} role="group" aria-label={label} className="chart__svg">
         {ticks.map((t) => (
           <g key={t} className="chart__tick">
             <line x1={M.left} x2={M.left + plotW} y1={y(t)} y2={y(t)} className="chart__grid" />
@@ -88,7 +93,9 @@ export function ColumnChart({ label, points, valueName, format, tickFormat, colo
         })}
         <line x1={M.left} x2={M.left + plotW} y1={M.top + plotH} y2={M.top + plotH} className="chart__baseline" />
       </svg>
-      <ChartTooltip tip={tip} width={width} />
+        </div>
+      <ChartTooltip tip={tip && { ...tip, x: tip.x - scrollLeft }} width={width} />
+      {svgWidth > width && <p className="chart__hint">Scroll sideways to see all {points.length} periods.</p>}
     </div>
   );
 }

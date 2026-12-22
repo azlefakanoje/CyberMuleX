@@ -8,6 +8,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional, Tuple
 
+from app.permissions import CASES_CLOSE, WORKFLOW_WRITE, roles_with
+
 OPEN = "OPEN"
 UNDER_INVESTIGATION = "UNDER_INVESTIGATION"
 ESCALATED = "ESCALATED"
@@ -34,8 +36,8 @@ TRANSITIONS: Dict[str, Tuple[str, ...]] = {
 }
 
 # Roles allowed to change status and write notes; closing a case additionally needs a lead.
-WORKFLOW_ROLES = frozenset({"investigator", "lead_investigator"})
-CLOSE_ROLES = frozenset({"lead_investigator"})
+WORKFLOW_ROLES = roles_with(WORKFLOW_WRITE)  # investigator, lead_investigator
+CLOSE_ROLES = roles_with(CASES_CLOSE)  # lead_investigator
 
 ACTIVITY_STATUS_CHANGE = "STATUS_CHANGE"
 ACTIVITY_NOTE_ADDED = "NOTE_ADDED"

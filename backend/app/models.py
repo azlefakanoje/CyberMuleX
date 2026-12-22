@@ -11,7 +11,10 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    false,
     func,
+    text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -31,6 +34,84 @@ class AuthUser(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, server_default=func.now()
     )
+    # ---- account security (migration 0001_auth_security; all additive with defaults) ----
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True, server_default=true())
+    must_change_password: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    # Incremented to invalidate every token of this user at once (password change, role change, disable).
+    token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    failed_login_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    locked_until: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)  # naive UTC
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)  # naive UTC
+    password_changed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)  # naive UTC
+    mfa_enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    # TOTP secrets are stored encrypted (app/secret_box.py), never in plain text.
+    mfa_secret_encrypted: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    mfa_pending_secret_encrypted: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    mfa_last_used_step: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # TOTP replay guard
+
+
+class AuthSession(Base):
+    """A sign-in session. Each access token carries its id (the JWT `jti`); revoking the row ends it."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)  # = token jti (random, not secret)
+    user_id: Mapped[int] = mapped_column(ForeignKey("auth_users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)  # naive UTC
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)  # naive UTC
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    revoked_reason: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    client_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    mfa_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+
+
+class RevokedToken(Base):
+    """Denylist for tokens without a session row (MFA challenge tokens once used; any token logged out)."""
+
+    __tablename__ = "auth_revoked_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)  # naive UTC
+    revoked_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class MfaRecoveryCode(Base):
+    """Single-use MFA recovery code, stored only as a SHA-256 hash (codes are random, 60 bits)."""
+
+    __tablename__ = "auth_mfa_recovery_codes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("auth_users.id", ondelete="CASCADE"), nullable=False, index=True)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
+
+class AuthEvent(Base):
+    """Authentication audit trail. Never stores passwords, tokens, MFA secrets or recovery codes."""
+
+    __tablename__ = "auth_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)  # naive UTC
+    event_type: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    outcome: Mapped[str] = mapped_column(String(16), nullable=False)  # success | failure | blocked | info
+    user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True, index=True)  # no FK: keep history
+    username: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)  # as submitted, truncated
+    actor_user_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # admin performing the action
+    client_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    detail: Mapped[str] = mapped_column(String(300), nullable=False, default="")
+
+
+class SchemaMigration(Base):
+    """Applied schema migrations (app/migrations.py)."""
+
+    __tablename__ = "schema_migrations"
+
+    version: Mapped[str] = mapped_column(String(64), primary_key=True)
+    applied_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
 class CustomerUser(Base):

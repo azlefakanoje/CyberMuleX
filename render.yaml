@@ -1,0 +1,63 @@
+# Render Blueprint for the CyberMule X API (FastAPI) and its managed PostgreSQL database.
+# Review in the Render dashboard before applying (New > Blueprint). Choose plans there; nothing here
+# creates resources until you apply it. See docs/DEPLOYMENT.md for the full procedure.
+services:
+  - type: web
+    name: cybermulex-api
+    runtime: python
+    rootDir: backend
+    # Runtime-only dependencies (no training libraries; all resolve to Linux wheels for Python 3.13).
+    buildCommand: pip install --upgrade pip && pip install -r requirements-runtime.txt
+    # Render terminates TLS and forwards X-Forwarded-Proto; --proxy-headers lets the app see https.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*' --no-server-header
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cybermulex-db
+          property: connectionString
+      - key: ALLOW_SQLITE_FALLBACK
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      # Separate key for encrypting MFA secrets, so SECRET_KEY can be rotated (to end all sessions)
+      # without breaking enrolled authenticators.
+      - key: MFA_ENCRYPTION_KEY
+        generateValue: true
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "480"
+      - key: DEMO_INVESTIGATOR_USERNAME
+        value: analyst
+      - key: DEMO_INVESTIGATOR_NAME
+        value: Lead Investigator
+      # Entered in the dashboard when applying the Blueprint (never committed):
+      - key: DEMO_INVESTIGATOR_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS # e.g. https://cybermulex.vercel.app (exact https origin of the frontend)
+        sync: false
+      # Optional: custom domains only. The service's own *.onrender.com host is trusted automatically.
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: LOG_LEVEL
+        value: INFO
+      # Roles that must enrol in two-step verification before using the app.
+      - key: MFA_REQUIRED_ROLES
+        value: admin
+      # Set to 1 only after verifying that Render appends the real client address as the LAST
+      # X-Forwarded-For entry (see docs/SECURITY.md); until then per-IP throttling can be bypassed
+      # with a forged header (per-account throttling and lockout are unaffected).
+      # - key: AUTH_TRUSTED_PROXY_HOPS
+      #   value: "1"
+
+databases:
+  - name: cybermulex-db
+    databaseName: cybermulex
+    user: cybermulex
+    postgresMajorVersion: "16"
+    # No public access: only services in the same Render region/account can connect.
+    # For the one-time data load from your machine, temporarily allow your own IP (see docs/DEPLOYMENT.md).
+    ipAllowList: []

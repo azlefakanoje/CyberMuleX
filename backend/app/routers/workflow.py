@@ -150,7 +150,7 @@ def change_status(
     reason = (body.reason or "").strip()
     if wf.reason_required(current, body.to_status) and not reason:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=422,
             detail=f"A reason is required to move a case to {wf.STATUS_LABELS[body.to_status]}.",
         )
 
@@ -215,7 +215,7 @@ def add_note(case_id: CaseIdPath, body: CaseNoteCreate, db: DbSession, user: Cur
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Your role may not add case notes.")
     text = body.body.strip()
     if not text:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Note cannot be empty.")
+        raise HTTPException(status_code=422, detail="Note cannot be empty.")
     now = wf.utc_now_naive()
     note = CaseNote(case_id=case_id, author_id=user.id, author_username=user.username, body=text, created_at=now)
     db.add(note)

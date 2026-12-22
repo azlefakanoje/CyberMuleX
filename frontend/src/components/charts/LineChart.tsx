@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChartTooltip, useTooltip } from "./ChartTooltip";
 import { Legend } from "./Legend";
-import { labelIndices, niceTicks } from "./scale";
+import { contentWidth, labelIndices, niceTicks } from "./scale";
 import { useChartWidth } from "./useChartWidth";
 
 const defaultTick = (v: number) => (Number.isInteger(v) ? v.toLocaleString("en-IN") : v.toLocaleString("en-IN", { maximumFractionDigits: 1 }));
@@ -38,7 +38,10 @@ export function LineChart({ label, x, series, format, tickFormat, yMax, height =
   const dataMax = Math.max(0, ...series.flatMap((s) => s.values.filter((v): v is number => v !== null)));
   const ticks = niceTicks(yMax ?? dataMax, 4);
   const top = yMax ?? ticks[ticks.length - 1] ?? 1;
-  const plotW = Math.max(1, width - M.left - M.right);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  // Each period keeps a hit area of at least MIN_BAND px; when that does not fit, the chart scrolls.
+  const svgWidth = contentWidth(width, x.length, M.left + M.right);
+  const plotW = Math.max(1, svgWidth - M.left - M.right);
   const plotH = height - M.top - M.bottom;
   const band = plotW / Math.max(1, x.length);
   const px = (i: number) => M.left + band * i + band / 2;
@@ -81,7 +84,8 @@ export function LineChart({ label, x, series, format, tickFormat, yMax, height =
     <div className="chart-block">
       {series.length > 1 && <Legend items={series} mark="line" />}
       <div className="chart" ref={ref} onPointerLeave={clear}>
-        <svg width={width} height={height} role="group" aria-label={label} className="chart__svg">
+        <div className="chart__scroll" onScroll={(e) => setScrollLeft(e.currentTarget.scrollLeft)}>
+        <svg width={svgWidth} height={height} role="group" aria-label={label} className="chart__svg">
           {ticks.map((t) => (
             <g key={t} className="chart__tick">
               <line x1={M.left} x2={M.left + plotW} y1={py(t)} y2={py(t)} className="chart__grid" />
@@ -131,7 +135,9 @@ export function LineChart({ label, x, series, format, tickFormat, yMax, height =
           })}
           <line x1={M.left} x2={M.left + plotW} y1={M.top + plotH} y2={M.top + plotH} className="chart__baseline" />
         </svg>
-        <ChartTooltip tip={tip} width={width} />
+        </div>
+        <ChartTooltip tip={tip && { ...tip, x: tip.x - scrollLeft }} width={width} />
+      {svgWidth > width && <p className="chart__hint">Scroll sideways to see all {x.length} periods.</p>}
       </div>
     </div>
   );

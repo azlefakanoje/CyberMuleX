@@ -194,7 +194,7 @@ def analytics(
 ) -> AnalyticsResponse:
     """Fraud-intelligence metrics for one filtered slice of cases (every section uses the same slice)."""
     if date_from is not None and date_to is not None and date_from > date_to:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="date_from must not be after date_to.")
+        raise HTTPException(status_code=422, detail="date_from must not be after date_to.")
     flt = AnalyticsFilter(
         date_from=date_from,
         date_to=date_to,

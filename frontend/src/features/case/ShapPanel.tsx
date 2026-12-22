@@ -12,7 +12,7 @@ function formatFeatureValue(value: number | null): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
-function ShapAccountView({ account }: { account: ShapAccount }) {
+export function ShapAccountView({ account }: { account: ShapAccount }) {
   const maxAbs = Math.max(0, ...account.reasons.map((r) => Math.abs(r.shapValue)));
   return (
     <div className="shap" data-testid={`shap-account-${account.accountId}`}>

@@ -47,3 +47,11 @@ export function labelIndices(length: number, max = 8): number[] {
   }
   return out;
 }
+
+/** Minimum width of one period's hover/tap area (WCAG 2.5.8 target size). */
+export const MIN_BAND = 24;
+
+/** Drawing width: the container width, or wider when each of `count` periods would get less than MIN_BAND. */
+export function contentWidth(containerWidth: number, count: number, marginX: number): number {
+  return Math.max(containerWidth, marginX + count * MIN_BAND);
+}

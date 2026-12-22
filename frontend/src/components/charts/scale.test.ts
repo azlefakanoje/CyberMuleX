@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barPath, columnPath, labelIndices, niceStep, niceTicks } from "./scale";
+import { MIN_BAND, barPath, columnPath, contentWidth, labelIndices, niceStep, niceTicks } from "./scale";
 
 describe("chart scales", () => {
   it("picks nice steps", () => {
@@ -30,5 +30,13 @@ describe("chart scales", () => {
     expect(many[0]).toBe(0);
     expect(many[many.length - 1]).toBe(17);
     expect(many.length).toBeLessThanOrEqual(6);
+  });
+});
+
+describe("contentWidth", () => {
+  it("keeps every period at least MIN_BAND wide, widening the drawing only when needed", () => {
+    expect(MIN_BAND).toBe(24);
+    expect(contentWidth(640, 10, 56)).toBe(640);
+    expect(contentWidth(330, 18, 56)).toBe(56 + 18 * 24);
   });
 });

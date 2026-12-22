@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
@@ -14,7 +15,10 @@ logger = logging.getLogger("cybermulex.security")
 
 JWT_ALGORITHM = "HS256"
 TOKEN_TYPE_ACCESS = "access"
-REQUIRED_CLAIMS = ["sub", "exp", "iat", "type"]
+TOKEN_TYPE_MFA_CHALLENGE = "mfa_challenge"
+# jti identifies the token (and its server-side session) for revocation; ver must match the user's
+# token_version, so incrementing it invalidates every token the user holds.
+REQUIRED_CLAIMS = ["sub", "exp", "iat", "type", "jti", "ver"]
 
 # Pre-computed hash used to keep login timing similar when the username does not exist,
 # so response time does not reveal which usernames are registered.
@@ -44,13 +48,23 @@ def burn_password_check(plain_password: str) -> None:
     bcrypt.checkpw(plain_password.encode("utf-8"), _DUMMY_PASSWORD_HASH.encode("utf-8"))
 
 
+def new_token_id() -> str:
+    return uuid.uuid4().hex
+
+
 def create_access_token(
     username: str,
     user_id: int,
     role: str,
     expires_delta: Optional[timedelta] = None,
+    *,
+    jti: Optional[str] = None,
+    token_version: int = 0,
 ) -> tuple[str, datetime]:
-    """Create a signed HS256 access token. Returns (token, expiry_datetime_utc)."""
+    """Create a signed HS256 access token. Returns (token, expiry_datetime_utc).
+
+    Tokens issued at sign-in pass the id of their AuthSession row as `jti`.
+    """
     now = datetime.now(timezone.utc)
     delta = expires_delta if expires_delta is not None else timedelta(
         minutes=settings.access_token_expire_minutes
@@ -63,9 +77,31 @@ def create_access_token(
         "type": TOKEN_TYPE_ACCESS,
         "iat": int(now.timestamp()),
         "exp": int(expires_at.timestamp()),
+        "jti": jti or new_token_id(),
+        "ver": int(token_version),
     }
     token = jwt.encode(payload, settings.secret_key, algorithm=JWT_ALGORITHM)
     return token, expires_at
+
+
+def create_mfa_challenge_token(username: str, user_id: int, token_version: int) -> tuple[str, datetime]:
+    """Short-lived token proving the password step succeeded; only POST /api/auth/mfa/verify accepts it."""
+    now = datetime.now(timezone.utc)
+    expires_at = now + timedelta(minutes=settings.mfa_challenge_minutes)
+    payload = {
+        "sub": username,
+        "uid": user_id,
+        "type": TOKEN_TYPE_MFA_CHALLENGE,
+        "iat": int(now.timestamp()),
+        "exp": int(expires_at.timestamp()),
+        "jti": new_token_id(),
+        "ver": int(token_version),
+    }
+    return jwt.encode(payload, settings.secret_key, algorithm=JWT_ALGORITHM), expires_at
+
+
+def decode_mfa_challenge_token(token: str) -> Dict[str, Any]:
+    return _decode(token, TOKEN_TYPE_MFA_CHALLENGE)
 
 
 def decode_access_token(token: str) -> Dict[str, Any]:
@@ -74,6 +110,10 @@ def decode_access_token(token: str) -> Dict[str, Any]:
     Raises TokenExpiredError for expired tokens and TokenInvalidError for anything else
     (bad signature, wrong algorithm, malformed token, missing/invalid claims).
     """
+    return _decode(token, TOKEN_TYPE_ACCESS)
+
+
+def _decode(token: str, expected_type: str) -> Dict[str, Any]:
     try:
         payload = jwt.decode(
             token,
@@ -86,9 +126,11 @@ def decode_access_token(token: str) -> Dict[str, Any]:
     except jwt.InvalidTokenError as exc:
         raise TokenInvalidError(f"Invalid token: {exc}") from exc
 
-    if payload.get("type") != TOKEN_TYPE_ACCESS:
-        raise TokenInvalidError("Invalid token: not an access token.")
+    if payload.get("type") != expected_type:
+        raise TokenInvalidError(f"Invalid token: not an {expected_type} token.")
     subject = payload.get("sub")
     if not isinstance(subject, str) or not subject.strip():
         raise TokenInvalidError("Invalid token: subject claim is missing or empty.")
+    if not isinstance(payload.get("jti"), str) or not payload["jti"] or not isinstance(payload.get("ver"), int):
+        raise TokenInvalidError("Invalid token: jti/ver claims are malformed.")
     return payload

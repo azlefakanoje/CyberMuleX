@@ -20,9 +20,14 @@ from app.engine.graph_builder import build_case_evidence_graph
 from app.main import app
 from app.models import Account, AuthUser, Case, CaseEvent, LoginEvent, ModelRun, ResponseAction, Transaction
 from app.security import JWT_ALGORITHM, create_access_token, decode_access_token, verify_password
+from tests.accounts import TEST_LEAD
 
-DEMO_USER = settings.demo_investigator_username
-DEMO_PASS = settings.demo_investigator_password
+# Sign in with a test-owned account created for this run (tests/accounts.py), never a local account or the
+# demo password from .env.
+pytestmark = pytest.mark.usefixtures("test_lead_account")
+
+DEMO_USER = TEST_LEAD.username
+DEMO_PASS = TEST_LEAD.password
 
 PROTECTED_GET_ROUTES = [
     "/api/auth/me",
@@ -43,7 +48,7 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture(scope="module")
-def token(client: TestClient) -> str:
+def token(client: TestClient, test_lead_account) -> str:
     resp = client.post("/api/auth/login", json={"username": DEMO_USER, "password": DEMO_PASS})
     assert resp.status_code == 200, resp.text
     return resp.json()["access_token"]

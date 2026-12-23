@@ -6,20 +6,47 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Environment
+# Environment: every local env file (Vite also reads .env.local / .env.production); templates stay tracked
 .env
+.env.*
+!.env.example
 
-# SQLite databases & generated ML artifacts
+# SQLite databases (and their journal/WAL side files), database dumps & generated ML artifacts
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
 *.sqlite
 *.sqlite3
+*.sqlite-journal
+*.dump
+*.sql
 backend/app/artifacts/models/*.joblib
+# Training-only model files (pickles): never loaded by the API; recorded in artifacts/manifest.json.
+backend/app/artifacts/models_v2/*.joblib
 backend/app/artifacts/data/*.csv
 
 # Node / Frontend
 node_modules/
 frontend/dist/
 frontend/.vite/
+# TypeScript incremental build cache (written by `tsc -b`; not used by the app or the build)
+*.tsbuildinfo
+
+# Keys and certificates (never committed)
+*.pem
+*.key
+*.p12
+id_rsa*
+id_ed25519*
+
+# Logs, coverage and tool caches
+*.log
+.coverage
+htmlcov/
+coverage/
+.mypy_cache/
+.ruff_cache/
 
 # macOS
 .DS_Store

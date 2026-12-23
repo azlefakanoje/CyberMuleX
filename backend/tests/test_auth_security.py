@@ -6,11 +6,14 @@ Every test runs on an isolated in-memory database (get_db is overridden), so the
 from __future__ import annotations
 
 import base64
+import ipaddress
 import json
 import logging
 import os
 import subprocess
 import sys
+import uuid
+from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 from typing import Dict, Iterator, Optional
@@ -18,6 +21,7 @@ from typing import Dict, Iterator, Optional
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event, inspect, select, text
+from sqlalchemy.engine import URL, make_url
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -26,7 +30,7 @@ from app import totp
 from app.case_workflow import CLOSE_ROLES, WORKFLOW_ROLES
 from app.config import Settings, production_config_errors, settings
 from app.data.seed_db import hash_password
-from app.database import Base, get_db
+from app.database import Base, get_db, normalize_database_url
 from app.main import app
 from app.migrations import MIGRATIONS, apply_migrations, pending_migrations
 from app.models import Account, AuthEvent, AuthSession, AuthUser, Case, CustomerUser, MfaRecoveryCode
@@ -46,6 +50,95 @@ BACKEND = Path(__file__).resolve().parents[1]
 
 
 # ------------------------------------------------------------------ fixtures
+# Optional: run the isolated-database tests on PostgreSQL instead of SQLite. Set CMX_TEST_PG_ADMIN_URL to a
+# role that may create databases on a disposable server; each test then gets its own new database, dropped
+# afterwards. Unset (the default), the tests use SQLite as before.
+#
+# Safety guard: that role creates and drops databases, so the URL must name a PostgreSQL server on this
+# machine (loopback host or a Unix-socket directory), and never with ENVIRONMENT=production. Anything else
+# stops the test run at collection with an actionable message (which never includes the URL or password).
+LOCAL_PG_HOST_NAMES = frozenset({"localhost", "127.0.0.1", "::1"})
+PG_SWITCH_HINT = (
+    "Set CMX_TEST_PG_ADMIN_URL to a disposable PostgreSQL server on this machine, for example "
+    "postgresql+psycopg2://USER:PASSWORD@127.0.0.1:54316/postgres, or unset it to run these tests on SQLite."
+)
+
+
+class UnsafeTestDatabaseError(RuntimeError):
+    """CMX_TEST_PG_ADMIN_URL does not name an approved local, non-production PostgreSQL server."""
+
+
+def _is_local_pg_host(host: str) -> bool:
+    if host.startswith("/"):  # Unix-socket directory: same machine
+        return True
+    if host.lower() in LOCAL_PG_HOST_NAMES:
+        return True
+    try:
+        return ipaddress.ip_address(host.strip("[]")).is_loopback
+    except ValueError:
+        return False
+
+
+def validated_pg_admin_url(raw: Optional[str], environment: str) -> Optional[URL]:
+    """The PostgreSQL admin URL for the optional test switch, or None when unset (SQLite default)."""
+    raw = (raw or "").strip()
+    if not raw:
+        return None
+    if environment == "production":
+        raise UnsafeTestDatabaseError(f"CMX_TEST_PG_ADMIN_URL is refused while ENVIRONMENT=production. {PG_SWITCH_HINT}")
+    try:
+        url = make_url(normalize_database_url(raw))
+    except Exception:
+        raise UnsafeTestDatabaseError(f"CMX_TEST_PG_ADMIN_URL is not a valid database URL. {PG_SWITCH_HINT}") from None
+    if url.get_backend_name() != "postgresql":
+        raise UnsafeTestDatabaseError(f"CMX_TEST_PG_ADMIN_URL must be a PostgreSQL URL. {PG_SWITCH_HINT}")
+    # libpq connects to the `host`/`hostaddr` query parameters (possibly comma-separated lists) in preference
+    # to the URL host, so every one of them must be local too.
+    hosts = [url.host] if url.host else []
+    for key in ("host", "hostaddr"):
+        value = url.query.get(key)
+        for item in (value if isinstance(value, tuple) else (value,) if value else ()):
+            hosts.extend(h.strip() for h in str(item).split(",") if h.strip())
+    if not hosts:
+        raise UnsafeTestDatabaseError(
+            f"CMX_TEST_PG_ADMIN_URL must name its host explicitly (libpq would otherwise use PGHOST). {PG_SWITCH_HINT}"
+        )
+    remote = sorted({h for h in hosts if not _is_local_pg_host(h)})
+    if remote:
+        raise UnsafeTestDatabaseError(
+            f"CMX_TEST_PG_ADMIN_URL points at non-local host(s) {remote}; the switch creates and drops databases, "
+            f"so only a server on this machine is allowed. {PG_SWITCH_HINT}"
+        )
+    return url
+
+
+PG_ADMIN_URL = validated_pg_admin_url(os.environ.get("CMX_TEST_PG_ADMIN_URL"), settings.environment)
+
+
+@contextmanager
+def disposable_engine(sqlite_url: str, **sqlite_kwargs):
+    """A database engine for one test: `sqlite_url` by default, or a fresh PostgreSQL database."""
+    if not PG_ADMIN_URL:
+        engine = create_engine(sqlite_url, **sqlite_kwargs)
+        try:
+            yield engine
+        finally:
+            engine.dispose()
+        return
+    admin = create_engine(PG_ADMIN_URL, isolation_level="AUTOCOMMIT")
+    name = f"cmx_test_{uuid.uuid4().hex[:16]}"
+    with admin.connect() as conn:
+        conn.execute(text(f'CREATE DATABASE "{name}"'))
+    engine = create_engine(admin.url.set(database=name))
+    try:
+        yield engine
+    finally:
+        engine.dispose()
+        with admin.connect() as conn:
+            conn.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+        admin.dispose()
+
+
 @pytest.fixture(autouse=True)
 def _reset_limiter():
     sign_in_limiter.reset()
@@ -61,11 +154,16 @@ def client() -> Iterator[TestClient]:
 
 @pytest.fixture()
 def iso(monkeypatch) -> Iterator[Dict]:
-    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    with disposable_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool) as engine:
+        yield from _iso(monkeypatch, engine)
 
-    @event.listens_for(engine, "connect")
-    def _fk(dbapi_connection, _):
-        dbapi_connection.execute("PRAGMA foreign_keys=ON")
+
+def _iso(monkeypatch, engine) -> Iterator[Dict]:
+    if engine.dialect.name == "sqlite":
+
+        @event.listens_for(engine, "connect")
+        def _fk(dbapi_connection, _):
+            dbapi_connection.execute("PRAGMA foreign_keys=ON")
 
     Base.metadata.create_all(bind=engine)
     IsoSession = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)  # as app.database.SessionLocal
@@ -86,7 +184,6 @@ def iso(monkeypatch) -> Iterator[Dict]:
     monkeypatch.setattr(settings, "mfa_required_roles", "admin")
     yield {"Session": IsoSession, "engine": engine}
     app.dependency_overrides.pop(get_db, None)
-    engine.dispose()
 
 
 def login(client, username, password, ip: Optional[str] = None):
@@ -483,13 +580,78 @@ def test_unreadable_mfa_secret_fails_closed(client, iso, monkeypatch):
     assert resp.status_code == 503 and "access_token" not in resp.json()
 
 
+# ------------------------------------------------------------------ PostgreSQL test switch guard
+SECRET_IN_URL = "Do-not-echo-9x"
+
+
+def test_pg_switch_unset_keeps_the_sqlite_default():
+    assert validated_pg_admin_url(None, "development") is None
+    assert validated_pg_admin_url("   ", "test") is None
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        f"postgresql+psycopg2://admin:{SECRET_IN_URL}@127.0.0.1:54316/postgres",
+        f"postgresql://admin:{SECRET_IN_URL}@localhost/postgres",
+        f"postgres://admin:{SECRET_IN_URL}@127.0.0.2:5432/postgres",  # whole 127.0.0.0/8 is loopback
+        f"postgresql+psycopg2://admin:{SECRET_IN_URL}@[::1]:54316/postgres",
+        f"postgresql+psycopg2://admin:{SECRET_IN_URL}@/postgres?host=/tmp/pg-sock",  # Unix socket on this machine
+    ],
+)
+def test_pg_switch_accepts_only_local_servers(raw):
+    url = validated_pg_admin_url(raw, "development")
+    assert url is not None and url.get_backend_name() == "postgresql"
+
+
+@pytest.mark.parametrize(
+    "raw,environment,reason",
+    [
+        (f"postgresql://admin:{SECRET_IN_URL}@dpg-abc123-a.oregon-postgres.render.com/cmx", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@db.example.com:5432/postgres", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@10.0.0.5/postgres", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@0.0.0.0/postgres", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@127.0.0.1/postgres?host=db.example.com", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@127.0.0.1/postgres?hostaddr=192.0.2.10", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@127.0.0.1/postgres?host=localhost,db.example.com", "development", "non-local"),
+        (f"postgresql://admin:{SECRET_IN_URL}@/postgres", "development", "explicitly"),  # libpq would use PGHOST
+        (f"postgresql://admin:{SECRET_IN_URL}@127.0.0.1/postgres", "production", "ENVIRONMENT=production"),
+        ("sqlite:///./cybermulex.db", "development", "PostgreSQL URL"),
+        (f"mysql://admin:{SECRET_IN_URL}@127.0.0.1/db", "development", "PostgreSQL URL"),
+        ("not a url at all", "development", "not a valid"),
+    ],
+)
+def test_pg_switch_refuses_remote_production_and_non_postgres_targets(raw, environment, reason):
+    with pytest.raises(UnsafeTestDatabaseError) as err:
+        validated_pg_admin_url(raw, environment)
+    message = str(err.value)
+    assert reason in message and "CMX_TEST_PG_ADMIN_URL" in message
+    assert SECRET_IN_URL not in message and "admin:" not in message  # the URL and password are never echoed
+
+
+def test_pg_switch_misconfiguration_stops_the_run_at_collection():
+    env = {**os.environ, "CMX_TEST_PG_ADMIN_URL": f"postgresql://admin:{SECRET_IN_URL}@db.example.com/postgres"}
+    run = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/test_auth_security.py", "-k", "unset_keeps"],
+        capture_output=True, text=True, cwd=BACKEND, env=env, timeout=300,
+    )
+    assert run.returncode != 0
+    output = run.stdout + run.stderr
+    assert "UnsafeTestDatabaseError" in output and "non-local host(s) ['db.example.com']" in output
+    assert SECRET_IN_URL not in output
+
+
 # ------------------------------------------------------------------ concurrency (two simultaneous requests)
 # Each test gives two sessions their own connection to a file database (the in-memory fixture shares one
 # connection). A session event runs the competing request at the exact moment between "checked" and
 # "claimed", which is the window two real concurrent requests can hit.
 @pytest.fixture()
 def race(tmp_path) -> Iterator[Dict]:
-    engine = create_engine(f"sqlite:///{tmp_path / 'race.db'}", connect_args={"check_same_thread": False})
+    with disposable_engine(f"sqlite:///{tmp_path / 'race.db'}", connect_args={"check_same_thread": False}) as engine:
+        yield from _race(engine)
+
+
+def _race(engine) -> Iterator[Dict]:
     Base.metadata.create_all(bind=engine)
     Maker = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)  # as app.database.SessionLocal
     secret = totp.new_secret()
@@ -508,7 +670,6 @@ def race(tmp_path) -> Iterator[Dict]:
            "secret": secret, "codes": codes, "Session": Maker}
     a.close()
     b.close()
-    engine.dispose()
 
 
 def run_first_on_update(session: Session, competitor) -> list:
@@ -766,7 +927,7 @@ def test_migration_on_a_fresh_database_only_records_itself(tmp_path):
 
 # ------------------------------------------------------------------ configuration
 def test_production_checks_for_the_new_settings():
-    base = {**Settings().model_dump(), "environment": "production", "secret_key": "s" * 64,
+    base = {**Settings().model_dump(), "environment": "production", "secret_key": "s" * 64, "mfa_encryption_key": "m" * 64,
             "demo_investigator_password": "a-long-unique-demo-pass", "database_url": "postgresql://u:p@h/db",
             "allow_sqlite_fallback": False, "cors_origins": "https://app.example.com", "allowed_hosts": "api.example.com"}
     assert production_config_errors(Settings.model_construct(**base)) == []

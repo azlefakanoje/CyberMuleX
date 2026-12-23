@@ -85,9 +85,13 @@ if any of these hold:
 - CORS origins are missing, `*`, non-https, localhost or contain a path;
 - allowed hosts are missing, `*` or localhost;
 - HTTPS enforcement is turned off;
-- `MFA_ENCRYPTION_KEY` is set but shorter than 32 characters or equal to `SECRET_KEY`;
+- `MFA_ENCRYPTION_KEY` is missing, shorter than 32 characters or equal to `SECRET_KEY`. A separate, stable
+  key is required, so that rotating `SECRET_KEY` never breaks enrolled authenticators;
 - `PASSWORD_MIN_LENGTH` is below 12;
 - `MFA_REQUIRED_ROLES` names a role that does not exist (a typo such as `admins` would otherwise drop the requirement silently).
+
+**Startup warning.** With `SEED_DEMO_INVESTIGATOR` on in production, the log warns at every start that the
+demo lead account is created if missing. Turn seeding off once named accounts exist.
 
 **At runtime:**
 
@@ -97,6 +101,8 @@ if any of these hold:
 | Host header | unknown hosts get 400 (health checks exempt). The Render hostname is trusted automatically; custom domains go in `ALLOWED_HOSTS` |
 | Security headers (API) | `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `Cross-Origin-Opener-Policy: same-origin`, `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`, `Cache-Control: no-store` on `/api/*` |
 | Server banner | the `Server` header is suppressed (`--no-server-header`) |
+| ML artifacts | model files (pickles) are never loaded. Every artifact is checked against a committed SHA-256 manifest; paths come only from code, and symbolic links are refused ([ML_ARTIFACTS.md](ML_ARTIFACTS.md#trust-boundary)) |
+| Request size | bodies over `MAX_REQUEST_BODY_BYTES` (default 64 KiB) get **413** before they are read: at once when `Content-Length` declares more, and while streaming for chunked bodies. The largest legitimate request, a 4,000-character note, is far below the limit, and there are no uploads. Verified over HTTP with uvicorn: a 20 MiB body was refused in under 10 ms without growing memory |
 | CORS | exact allow-list from `CORS_ORIGINS`, `allow_credentials=False`. Methods: `GET`, `POST`, `PATCH`, `DELETE` (the ones the frontend sends; others are refused) |
 | API docs | `/docs`, `/redoc` and `/openapi.json` are disabled |
 | Errors | unhandled exceptions return `{"detail": "Internal server error."}` (500), and database errors a generic 503. Stack traces go to the logs only |
@@ -128,16 +134,22 @@ from `https:` to that origin.
 | Area | Tests |
 |---|---|
 | Production configuration, middleware, headers, CORS, error handling, URL and log redaction | `backend/tests/test_production_readiness.py` |
+| No API operation reachable without a token (except health, login, form login and MFA verify), request-size limit, production MFA-key and seeding checks, `render.yaml` security settings | `backend/tests/test_security_hardening.py` |
+| ML artifact integrity: SHA-256 manifest, unsafe paths and symlinks, model files never unpickled, status reporting | `backend/tests/test_artifact_integrity.py`, `backend/tests/test_api_phase7_model_intelligence.py` |
 | Development-default warnings | `backend/tests/test_security_config.py` |
-| Throttling, lockout, sessions and revocation, MFA (RFC vectors, replay, recovery codes, encryption at rest), user management, RBAC, audit events, no secrets in logs, migrations, CLI | `backend/tests/test_auth_security.py` (56 tests, including simultaneous-request races; each key control was also mutation-checked: disabling it makes a test fail) |
+| Throttling, lockout, sessions and revocation, MFA (RFC vectors, replay, recovery codes, encryption at rest), user management, RBAC, audit events, no secrets in logs, migrations, CLI | `backend/tests/test_auth_security.py` (75 test cases, including simultaneous-request races and the PostgreSQL switch guard; each key control was also mutation-checked: disabling it makes a test fail) |
 | Two-step sign-in, server-side sign-out, restricted sessions, role-based navigation | `frontend/src/auth/mfaFlow.test.tsx`, `frontend/src/features/account/*.test.tsx`, `frontend/src/features/admin/*.test.tsx` |
 | Authentication and authorization contracts | `backend/tests/test_api*.py`, `backend/tests/test_api_phase5_workflow.py` |
 | Copy script safety (no overwrite, single transaction, no password output) | `backend/tests/test_copy_script.py` |
 | Deployed API URL validation | `frontend/src/api/apiBase.test.ts` |
 | Client auth flow and session expiry | `frontend/src/auth/authFlow.test.tsx`, `frontend/src/api/client.test.ts` |
 
-Dependency audits on 2026-12-23: `pip-audit` on the pinned runtime and development dependencies found
-no known vulnerabilities, and `npm audit` found 0.
+Dependency audits on 2026-12-23, repeated in the production-readiness review:
+- `pip-audit` on `requirements-runtime.txt` (what Render installs) found no known vulnerabilities;
+- the full development set (`requirements.txt`, audited as the installed `backend/.venv`) found none
+  in application packages. The local `pip` tool itself (25.2) has advisories: Render's build upgrades
+  pip first, but upgrade it locally too;
+- `npm audit` found 0.
 
 ## Provider-side requirements
 
@@ -173,13 +185,38 @@ These are **not configured by this repository and have not been verified on a li
   frontend origin. The strict CSP (`script-src 'self'`) is the mitigation.
 - **Demo account.** It is still created while `SEED_DEMO_INVESTIGATOR=true`. Create named accounts,
   then turn seeding off.
-- **Key rotation.** If `MFA_ENCRYPTION_KEY` is empty, rotating `SECRET_KEY` makes stored MFA secrets
-  unreadable: users then fail closed and need an MFA reset.
+- **Key rotation.** Production refuses to start without `MFA_ENCRYPTION_KEY`. In development it may be
+  empty, and then rotating `SECRET_KEY` makes stored MFA secrets unreadable: users fail closed and need
+  an MFA reset.
+- **One shared case view.** Every authenticated role can read every case (a single investigation team).
+  Writes are limited by role, and accounts and sessions by owner or administrator.
+- **Database privileges.** The API connects as the database owner that Render creates, because it
+  creates tables and applies migrations at startup. A separate least-privilege runtime role is not set
+  up.
+- **No general request rate limit.** Only credential checks are throttled. Request size is capped, but
+  request rate and concurrency are not. Use an edge rate limiter or WAF for abuse beyond sign-in.
+- **Validation errors echo input.** A 422 response repeats the rejected value to the client that sent
+  it (FastAPI's default). It is never logged.
+- **Monitoring.** Nothing alerts on errors, failed sign-ins or downtime. Render's logs and health check
+  are the only signals until monitoring is added (see the incident guidance below).
 - **Proxy flag.** `--forwarded-allow-ips '*'` is safe only behind Render's proxy. Do not expose that
   start command directly to the internet.
-- **PostgreSQL not yet run.** The schema, migration 0001 and the atomic auth statements were compiled with
-  SQLAlchemy's PostgreSQL dialect and reviewed, but no test has run against a PostgreSQL server (none
-  was available). Run the backend suite or a staging deploy against PostgreSQL before relying on it.
+- **PostgreSQL: verified locally, not yet on Render.** On disposable local PostgreSQL 16.16 servers
+  (2026-12-23), the full backend suite passed every time, matching SQLite. The release-candidate re-run
+  passed **507 of 507**, using 42 temporary per-test databases, all dropped afterwards. In the first run
+  (423 tests):
+  - **40 of the 50** authentication test functions in `test_auth_security.py` used the switchable
+    fixtures (`iso`, `race`). With `CMX_TEST_PG_ADMIN_URL` set, each got its own temporary PostgreSQL
+    database, created for the test and dropped afterwards.
+  - The two migration tests and the user-CLI test always use their own SQLite files: the migration tests
+    build an old SQLite schema on purpose. Migration 0001 on PostgreSQL was verified separately (below).
+  - The other 7 need no database (RFC test vectors, the rate limiter, configuration checks).
+  - Four tests added since then check the switch's local-only guard; they need no database either.
+
+  Migration 0001 preserved every row of a pre-auth database, and re-running it changed nothing. The
+  production-mode API passed the live sign-in, MFA, lockout, permission and workflow checks, including
+  simultaneous requests. Render's managed PostgreSQL (its extensions, collation and network) is still
+  untested until the first deploy.
 - **Migrations and several instances.** Migrations run at startup. Two instances starting at the same
   time could both try to apply one; keep one instance, or set `AUTO_MIGRATE=false` and run
   `python -m app.migrations` once before scaling out.
@@ -187,3 +224,25 @@ These are **not configured by this repository and have not been verified on a li
   other at the same moment could leave none. `scripts/manage_users.py` can create a new administrator.
 - **No down-migrations.** Migrations are additive only; a code rollback keeps the new columns and tables
   (older code ignores them, verified on a copy).
+
+## Incident response
+
+Use this for a suspected compromise of an account, a secret or the database.
+
+1. **Contain.**
+   - **One account:** an administrator disables it, or uses **Sign out everywhere** for it, then resets
+     its password and MFA. The account's sessions end immediately.
+   - **All sessions, or a leaked `SECRET_KEY`:** set a new `SECRET_KEY` on Render. Every token stops
+     working, and MFA keeps working because it uses `MFA_ENCRYPTION_KEY`.
+   - **Leaked `MFA_ENCRYPTION_KEY`:** set a new value, then reset MFA for every enrolled user. Stored
+     secrets become unreadable, so sign-in fails closed until each user re-enrols.
+   - **Database credentials:** rotate them in Render, which updates `DATABASE_URL` for the linked
+     service. Keep the database's IP allow-list empty.
+2. **Investigate.** Read `auth_events` (**Administration → Sign-in audit log**, or `GET /api/admin/auth-events`)
+   for the affected accounts and addresses, and the Render logs for the same period. They contain no
+   passwords, tokens or MFA secrets.
+3. **Recover.** If data was changed, restore the most recent `pg_dump` taken before the incident
+   ([DEPLOYMENT.md §7](DEPLOYMENT.md#7-backups-and-recovery)), and redeploy a known-good commit
+   ([§11](DEPLOYMENT.md#11-rolling-back)).
+4. **Follow up.** Record what happened, then rotate anything that may have been exposed. Check the
+   GitHub, Render and Vercel account audit logs and 2FA.

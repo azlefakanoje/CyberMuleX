@@ -4088,9 +4088,22 @@ select.field__input--compact {
 }
 
 .model-status--artifact_missing,
+.model-status--integrity_failed,
+.model-status--incompatible,
 .model-status--out_of_sync {
   border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
   color: var(--color-danger);
+}
+
+.model-status--not_configured {
+  border-color: color-mix(in srgb, var(--color-warn) 45%, transparent);
+  color: var(--color-warn);
+}
+
+.model-manifest {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
 }
 
 .artifact-list {
@@ -4115,8 +4128,15 @@ select.field__input--compact {
   color: var(--color-text-secondary);
 }
 
-.artifact__missing {
-  color: var(--color-danger);
+.artifact__status--verified { color: var(--color-ok); }
+.artifact__status--missing,
+.artifact__status--integrity_failed,
+.artifact__status--incompatible { color: var(--color-danger); }
+.artifact__status--not_configured { color: var(--color-warn); }
+.artifact__status--not_deployed { color: var(--color-text-muted); }
+
+.artifact__detail {
+  color: var(--color-text-muted);
 }
 
 .sync {

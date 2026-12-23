@@ -22,8 +22,13 @@ from app.ml.features import ANOMALY_FEATURE_COLUMNS, MULE_FEATURE_COLUMNS, build
 from app.models import Account, AuthUser, LoginEvent
 from app.security import create_access_token
 
+# Sign in with a test-owned account created for this run (tests/accounts.py), never a local account or the
+# demo password from .env.
+pytestmark = pytest.mark.usefixtures("test_lead_account")
+
 V1 = json.loads((ARTIFACTS_DIR / "models" / "metrics.json").read_text())
 V2 = json.loads((ARTIFACTS_DIR / "models_v2" / "metrics_v2.json").read_text())
+MANIFEST = json.loads((ARTIFACTS_DIR / "manifest.json").read_text())
 SHAP = json.loads((ARTIFACTS_DIR / "models" / "account_shap.json").read_text())
 with (ARTIFACTS_DIR / "models" / "mule_predictions.csv").open() as _fh:
     PRED = {r["account_id"]: r for r in csv.DictReader(_fh)}
@@ -44,9 +49,9 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture(scope="module")
-def auth() -> Dict[str, str]:
+def auth(test_lead_account) -> Dict[str, str]:
     with SessionLocal() as db:
-        u = db.scalars(select(AuthUser).order_by(AuthUser.id)).first()
+        u = db.scalars(select(AuthUser).where(AuthUser.username == test_lead_account.username)).one()
     return {"Authorization": f"Bearer {create_access_token(u.username, u.id, u.role)[0]}"}
 
 
@@ -70,15 +75,19 @@ def test_models_reflect_the_stored_pipeline(client, auth):
         assert card["features"] == MULE_FEATURE_COLUMNS
     assert by_key["v2_validation"]["role"] == "VALIDATION"
     assert by_key["v2_validation"]["version"] == V2["pipeline_version"]
-    assert {a["name"] for a in by_key["v2_validation"]["artifacts"]} == {
+    manifest_v2_models = {rel for rel in MANIFEST["artifacts"] if rel.startswith("models_v2/") and rel.endswith(".joblib")}
+    assert {a["name"] for a in by_key["v2_validation"]["artifacts"]} == {"models_v2/metrics_v2.json"} | manifest_v2_models | {
         f"models_v2/{p.name}" for p in (ARTIFACTS_DIR / "models_v2").glob("*.joblib")
     }
     for card in body["models"]:
         assert card["status"] == "AVAILABLE", card["key"]
         for a in card["artifacts"]:
             path = ARTIFACTS_DIR / a["name"]
-            assert a["status"] == "AVAILABLE" and a["size_bytes"] == path.stat().st_size
-            assert a["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+            if path.is_file():  # present (always, for every artifact the API reads): verified byte for byte
+                assert a["status"] == "VERIFIED" and a["size_bytes"] == path.stat().st_size
+                assert a["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+            else:  # a git-ignored, training-only model file absent from this checkout (e.g. a fresh clone)
+                assert a["status"] == "NOT_DEPLOYED" and a["required"] is False and a["kind"] == "model_file"
     assert all(c["status"] == "IN_SYNC" and c["mismatched"] == 0 for c in body["sync_checks"])
     assert "synthetic" in body["data_notice"].lower()
 
@@ -322,20 +331,53 @@ def artifact_copy(tmp_path, monkeypatch):
     root = tmp_path / "artifacts"
     shutil.copytree(ARTIFACTS_DIR / "models", root / "models")
     shutil.copytree(ARTIFACTS_DIR / "models_v2", root / "models_v2")
+    shutil.copy2(ARTIFACTS_DIR / "manifest.json", root / "manifest.json")
     monkeypatch.setattr(mi, "ARTIFACTS_DIR", root)
     monkeypatch.setattr(mi, "MODELS_DIR", root / "models")
     monkeypatch.setattr(mi, "MODELS_V2_DIR", root / "models_v2")
     return root
 
 
-def test_missing_model_artifact_is_reported(client, auth, artifact_copy):
-    (artifact_copy / "models" / "isolation_forest.joblib").unlink()
+def record_retrain(root):
+    """What a legitimate retrain does: record the new artifact hashes in the (copied) manifest."""
+    from scripts.build_artifact_manifest import build, write
+
+    write(build(root), root)
+
+
+def test_missing_required_artifact_is_reported(client, auth, artifact_copy):
+    (artifact_copy / "models" / "anomaly_scores.json").unlink()
     body = _get(client, auth, "/api/models/overview")
     card = next(m for m in body["models"] if m["key"] == "isolation_forest")
     assert card["status"] == "ARTIFACT_MISSING"
-    assert next(a for a in card["artifacts"] if a["name"] == "models/isolation_forest.joblib")["status"] == "MISSING"
+    missing = next(a for a in card["artifacts"] if a["name"] == "models/anomaly_scores.json")
+    assert missing["status"] == "MISSING" and missing["required"] is True
     # Other models are unaffected.
     assert next(m for m in body["models"] if m["key"] == "mule_logistic_regression")["status"] == "AVAILABLE"
+
+
+def test_absent_model_file_is_not_deployed_rather_than_missing(client, auth, artifact_copy):
+    # Model files are training-only (never loaded by the API); a deployment without them is expected.
+    (artifact_copy / "models" / "isolation_forest.joblib").unlink(missing_ok=True)  # absent already in a fresh clone
+    body = _get(client, auth, "/api/models/overview")
+    card = next(m for m in body["models"] if m["key"] == "isolation_forest")
+    pickle = next(a for a in card["artifacts"] if a["name"] == "models/isolation_forest.joblib")
+    assert pickle["status"] == "NOT_DEPLOYED" and pickle["required"] is False and pickle["kind"] == "model_file"
+    assert card["status"] == "AVAILABLE"  # every artifact the API reads for it is still verified
+    assert all(a["status"] == "VERIFIED" for a in card["artifacts"] if a["required"])
+
+
+def test_edited_artifact_without_a_recorded_retrain_fails_integrity(client, auth, artifact_copy):
+    path = artifact_copy / "models" / "anomaly_scores.json"
+    data = json.loads(path.read_text())
+    first = next(iter(data))
+    data[first]["anomaly_score"] = data[first]["anomaly_score"] + 5
+    path.write_text(json.dumps(data))
+    body = _get(client, auth, "/api/models/overview")
+    card = next(m for m in body["models"] if m["key"] == "isolation_forest")
+    assert card["status"] == "INTEGRITY_FAILED"
+    assert next(a for a in card["artifacts"] if a["name"] == "models/anomaly_scores.json")["status"] == "INTEGRITY_FAILED"
+    assert next(c for c in body["sync_checks"] if c["key"] == "anomaly_scores")["status"] == "OUT_OF_SYNC"
 
 
 def test_scores_that_no_longer_match_the_artifact_are_out_of_sync(client, auth, artifact_copy):
@@ -344,6 +386,7 @@ def test_scores_that_no_longer_match_the_artifact_are_out_of_sync(client, auth, 
     first = next(iter(data))
     data[first]["anomaly_score"] = data[first]["anomaly_score"] + 5
     path.write_text(json.dumps(data))
+    record_retrain(artifact_copy)  # artifacts retrained and recorded, but the database was not reloaded
     body = _get(client, auth, "/api/models/overview")
     check = next(c for c in body["sync_checks"] if c["key"] == "anomaly_scores")
     assert check["status"] == "OUT_OF_SYNC" and check["mismatched"] == 1

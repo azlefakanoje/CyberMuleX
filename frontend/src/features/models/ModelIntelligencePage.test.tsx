@@ -6,6 +6,7 @@ import { AuthProvider } from "../../auth/AuthProvider";
 import { saveSession } from "../../auth/session";
 import { TEST_INVESTIGATOR, TEST_TOKEN, fakeBackend, jsonResponse, mockFetch, type RecordedRequest, type RouteHandler } from "../../test/http";
 import {
+  artifact,
   accountExplanationFixture,
   accountListFixture,
   loginExplanationFixture,
@@ -66,7 +67,7 @@ describe("model intelligence: overview", () => {
     await openModels();
     const iforest = within(await screen.findByTestId("model-isolation_forest"));
     expect(iforest.getByText("In use")).toBeTruthy();
-    expect(iforest.getByText("Artifacts available")).toBeTruthy();
+    expect(iforest.getByText("Available and verified")).toBeTruthy();
     expect(iforest.getByText(/Login anomaly detection · Phase 2 v1 · trained/)).toBeTruthy();
     const trained = iforest.getByText(/Login anomaly detection · Phase 2 v1 · trained/).querySelector("time")!;
     expect(trained.textContent).toBe("21 Dec 2026, 17:51 IST");
@@ -74,9 +75,80 @@ describe("model intelligence: overview", () => {
     const xgb = within(screen.getByTestId("model-mule_xgboost"));
     expect(xgb.getByText("Candidate (not used)")).toBeTruthy();
     expect(xgb.getByText("Artifact missing")).toBeTruthy();
-    fireEvent.click(xgb.getByText("Artifacts (1)"));
+    fireEvent.click(xgb.getByText("Artifacts (2)"));
     expect(xgb.getByText("models/xgboost_mule.joblib")).toBeTruthy();
+    // The required evaluation file is missing; the training-only model file is simply not deployed.
     expect(xgb.getByText("Missing")).toBeTruthy();
+    expect(xgb.getByText("Not deployed")).toBeTruthy();
+    expect(xgb.getByText(/model file \(training only\)/)).toBeTruthy();
+  });
+
+  it("shows verified artifacts with their hash and that model files are only training outputs", async () => {
+    await openModels();
+    const iforest = within(await screen.findByTestId("model-isolation_forest"));
+    fireEvent.click(iforest.getByText("Artifacts (2)"));
+    const rows = iforest.getAllByRole("listitem");
+    const scores = rows.find((r) => r.textContent?.includes("models/anomaly_scores.json"))!;
+    expect(scores.textContent).toContain("Verified");
+    expect(scores.textContent).toContain("read by the API");
+    expect(scores.textContent).toContain("a1b2c3d4e5f6");
+    const pickle = rows.find((r) => r.textContent?.includes("models/isolation_forest.joblib"))!;
+    expect(pickle.textContent).toContain("model file (training only)");
+    expect(screen.getByText(/Integrity manifest: 25 artifacts/)).toBeTruthy();
+  });
+
+  it("distinguishes every model and artifact status instead of calling everything missing", async () => {
+    const base = overviewFixture();
+    const card = (key: string, status: (typeof base.models)[number]["status"], artifacts: ReturnType<typeof artifact>[]) => ({
+      ...base.models[1]!, key, name: key, status, artifacts,
+    });
+    await openModels(
+      "/models",
+      backend({
+        [OVERVIEW]: () =>
+          jsonResponse(200, {
+            ...base,
+            models: [
+              card("tampered", "INTEGRITY_FAILED", [artifact("models/account_shap.json", "INTEGRITY_FAILED", { detail: "Contents differ from the manifest (SHA-256 or size mismatch)." })]),
+              card("newer_format", "INCOMPATIBLE", [artifact("models/metrics.json", "INCOMPATIBLE")]),
+              card("unverifiable", "NOT_CONFIGURED", [artifact("models/mule_predictions.csv", "NOT_CONFIGURED")]),
+              card("stale", "OUT_OF_SYNC", [artifact("models/anomaly_scores.json")]),
+            ],
+          }),
+      }),
+    );
+    const expectations: Array<[string, string, string]> = [
+      ["tampered", "Integrity check failed", "Contents differ from the manifest"],
+      ["newer_format", "Incompatible", "Incompatible"],
+      ["unverifiable", "Not configured", "Not verified"],
+      ["stale", "Out of sync with database", "Verified"],
+    ];
+    for (const [key, cardLabel, artifactLabel] of expectations) {
+      const c = within(await screen.findByTestId(`model-${key}`));
+      expect(c.getAllByText(cardLabel).length).toBeGreaterThan(0);
+      fireEvent.click(c.getByText("Artifacts (1)"));
+      expect(c.getByRole("listitem").textContent).toContain(artifactLabel);
+      expect(c.queryByText("Available and verified")).toBeNull();
+    }
+  });
+
+  it("warns that nothing can be verified when the integrity manifest is unavailable", async () => {
+    const base = overviewFixture();
+    await openModels(
+      "/models",
+      backend({
+        [OVERVIEW]: () =>
+          jsonResponse(200, {
+            ...base,
+            artifact_manifest: { ...base.artifact_manifest, status: "MISSING", detail: "No artifact manifest: artifacts cannot be verified.", artifact_count: 0, generated_at: null },
+            models: base.models.map((m) => ({ ...m, status: "NOT_CONFIGURED", artifacts: m.artifacts.map((a) => ({ ...a, status: "NOT_CONFIGURED" as const })) })),
+          }),
+      }),
+    );
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Artifact integrity cannot be verified (missing)");
+    expect(alert.textContent).toContain("No model is shown as available");
+    expect(screen.queryByText("Available and verified")).toBeNull();
   });
 
   it("reports whether the served scores match the stored artifacts", async () => {
@@ -110,7 +182,7 @@ describe("model intelligence: overview", () => {
         [OVERVIEW]: () =>
           jsonResponse(200, {
             ...base,
-            models: [{ ...base.models[1]!, trained_at: null, status: "ARTIFACT_MISSING", artifacts: [{ name: "models/metrics.json", status: "MISSING", size_bytes: null, modified_at: null, sha256: null }] }],
+            models: [{ ...base.models[1]!, trained_at: null, status: "ARTIFACT_MISSING", artifacts: [artifact("models/metrics.json", "MISSING")] }],
             evaluations: base.evaluations.filter((e) => e.task === "anomaly_detection"),
             global_importance: [],
           }),

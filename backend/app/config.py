@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     mfa_challenge_minutes: int = Field(default=5, ge=1, le=30)
     # Apply pending schema migrations at startup (app/migrations.py). Additive only.
     auto_migrate: bool = True
+    # Largest accepted request body in bytes (413 above it). The largest legitimate request, a 4,000-character
+    # note, is about 16 KiB at most; there are no uploads.
+    max_request_body_bytes: int = Field(default=64 * 1024, ge=1024, le=10 * 1024 * 1024)
 
     random_seed: int = 42
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -169,6 +172,11 @@ def config_security_warnings(cfg: "Settings") -> list[str]:
         warnings.append(f"SECRET_KEY is shorter than {MIN_SECRET_KEY_LENGTH} characters; use a long random value.")
     if unknown_roles(cfg.mfa_required_role_set):
         warnings.append("MFA_REQUIRED_ROLES names a role that does not exist; that entry requires nothing.")
+    if cfg.is_production and cfg.seed_demo_investigator:
+        warnings.append(
+            "SEED_DEMO_INVESTIGATOR is on in production: the demo lead account is created at startup if missing. "
+            "Turn it off once named accounts exist (scripts/manage_users.py)."
+        )
     if cfg.seed_demo_investigator and cfg.demo_investigator_password == DEV_DEFAULT_DEMO_PASSWORD:
         warnings.append(
             "DEMO_INVESTIGATOR_PASSWORD is the public development default from app/config.py. Set your own value in .env."
@@ -211,7 +219,11 @@ def production_config_errors(cfg: "Settings") -> list[str]:
         errors.append("ALLOWED_HOSTS must list the API's public hostname(s), e.g. cybermulex-api.onrender.com (no wildcards or localhost).")
     if not cfg.https_required:
         errors.append("FORCE_HTTPS must not be disabled in production.")
-    if cfg.mfa_encryption_key and (len(cfg.mfa_encryption_key) < MIN_SECRET_KEY_LENGTH or cfg.mfa_encryption_key == cfg.secret_key):
+    if not cfg.mfa_encryption_key:
+        # Without it, MFA secrets are encrypted with a key derived from SECRET_KEY, and rotating SECRET_KEY
+        # (the way to end every session) would make every enrolled authenticator unusable.
+        errors.append("MFA_ENCRYPTION_KEY must be set in production (a separate, stable random value).")
+    elif len(cfg.mfa_encryption_key) < MIN_SECRET_KEY_LENGTH or cfg.mfa_encryption_key == cfg.secret_key:
         errors.append(f"MFA_ENCRYPTION_KEY, when set, must be a separate random value of at least {MIN_SECRET_KEY_LENGTH} characters.")
     if cfg.password_min_length < MIN_PRODUCTION_DEMO_PASSWORD_LENGTH:
         errors.append(f"PASSWORD_MIN_LENGTH must be at least {MIN_PRODUCTION_DEMO_PASSWORD_LENGTH} in production.")

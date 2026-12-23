@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
+from typing import Iterator
 
+import pandas as pd
 import pytest
 
-from app.config import ARTIFACTS_DIR, MODELS_DIR
+from app.config import ARTIFACTS_DIR, MODELS_DIR, settings
+from app.data.generator import generate_synthetic_data
 from app.database import SessionLocal
 from app.engine.case_builder import ENGINE_ARTIFACTS_DIR, build_all_cases
 from app.engine.forensics import STAGE_ATO, STAGE_MULE, STAGE_TRANSFER, reconstruct_case_forensics
@@ -188,15 +192,40 @@ def test_all_cases_chronological_and_distinguish_not_observed():
         assert saw_not_observed_mule, "Expected benign review cases to report Mule Network as NOT_OBSERVED"
 
 
-def test_case_builder_idempotency():
+@pytest.fixture(scope="module")
+def case_seeds_file(tmp_path_factory) -> Iterator[Path]:
+    """A test-owned case_seeds.csv, regenerated in memory by the deterministic generator with the dataset's seed.
+
+    The builder's default input (artifacts/data/case_seeds.csv) is written by `python -m app.data.seed_db` and is
+    git-ignored, so a fresh clone does not have it. Regenerating is byte-identical to that file and writes
+    nothing outside this temporary directory, which is removed afterwards.
+    """
+    folder = tmp_path_factory.mktemp("case_seeds")
+    path = folder / "case_seeds.csv"
+    generate_synthetic_data(seed=settings.random_seed).case_seeds.to_csv(path, index=False)
+    try:
+        yield path
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def test_case_builder_idempotency(case_seeds_file):
     with SessionLocal() as db:
+        seeded_ids = set(pd.read_csv(case_seeds_file)["case_id"])
+        assert seeded_ids == {c for (c,) in db.query(Case.case_id).all()}  # the seeds describe exactly the stored cases
         c_before = db.query(Case).count()
         e_before = db.query(CaseEvent).count()
         r_before = db.query(ResponseAction).count()
-        res = build_all_cases(db, save_artifacts=False)
+        res = build_all_cases(db, case_seeds_path=case_seeds_file, save_artifacts=False)
         assert res["created"] == 0
         assert res["updated"] == 33
         assert db.query(Case).count() == c_before == 33
+        assert db.query(CaseEvent).count() == e_before
+        assert db.query(ResponseAction).count() == r_before
+        # Running it again changes nothing either: no duplicate cases, events or initial responses.
+        again = build_all_cases(db, case_seeds_path=case_seeds_file, save_artifacts=False)
+        assert again["created"] == 0 and again["updated"] == 33
+        assert db.query(Case).count() == c_before
         assert db.query(CaseEvent).count() == e_before
         assert db.query(ResponseAction).count() == r_before
 

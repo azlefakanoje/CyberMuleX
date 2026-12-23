@@ -589,9 +589,16 @@ export interface AnalyticsResponse {
 
 // ---------------------------------------------------------------- model intelligence (Phase 7)
 /** All metrics below are measured on synthetic data against generator labels — never real-world performance. */
+/** Integrity of one artifact against the committed SHA-256 manifest. Model files are never loaded. */
+export type ArtifactStatus = "VERIFIED" | "MISSING" | "NOT_DEPLOYED" | "INTEGRITY_FAILED" | "INCOMPATIBLE" | "NOT_CONFIGURED";
+
 export interface ModelArtifact {
   name: string;
-  status: "AVAILABLE" | "MISSING" | "EMPTY";
+  status: ArtifactStatus;
+  /** True when the API reads this artifact; model files and reference outputs are optional. */
+  required: boolean;
+  kind: "model_file" | "serving_output" | "reference_output";
+  detail: string;
   size_bytes: number | null;
   modified_at: IsoDateTime | null;
   sha256: string | null;
@@ -609,7 +616,8 @@ export interface ModelCard {
   output: string;
   feature_count: number;
   features: string[];
-  status: "AVAILABLE" | "ARTIFACT_MISSING" | "OUT_OF_SYNC";
+  /** AVAILABLE only when every artifact the API reads for this model is verified and in sync. */
+  status: "AVAILABLE" | "ARTIFACT_MISSING" | "INTEGRITY_FAILED" | "INCOMPATIBLE" | "NOT_CONFIGURED" | "OUT_OF_SYNC";
   artifacts: ModelArtifact[];
   details: Record<string, unknown>;
 }
@@ -667,10 +675,20 @@ export interface FeatureDoc {
   post_login?: boolean;
 }
 
+export interface ArtifactManifest {
+  status: "LOADED" | "MISSING" | "INVALID" | "UNSUPPORTED";
+  detail: string;
+  manifest_version: number;
+  generated_at: string | null;
+  artifact_count: number;
+  training_requirements: Record<string, string>;
+}
+
 export interface ModelOverviewResponse {
   generated_at: IsoDateTime;
   data_notice: string;
   selected_mule_model: string | null;
+  artifact_manifest: ArtifactManifest;
   models: ModelCard[];
   evaluations: EvaluationRegime[];
   sync_checks: SyncCheck[];

@@ -2,21 +2,42 @@
  * Test-only /api/models/* payloads following backend/app/schemas.py (Phase 7). Values mirror the
  * shape of the stored artifacts; used only by the test suite.
  */
-import type { AccountExplanation, LoginExplanation, ModelOverviewResponse, ScoredAccountList, ScoredLoginList } from "../api/types";
+import type {
+  AccountExplanation,
+  ArtifactStatus,
+  LoginExplanation,
+  ModelArtifact,
+  ModelOverviewResponse,
+  ScoredAccountList,
+  ScoredLoginList,
+} from "../api/types";
 
-const artifact = (name: string, status: "AVAILABLE" | "MISSING" = "AVAILABLE") => ({
-  name,
-  status,
-  size_bytes: status === "AVAILABLE" ? 3471 : null,
-  modified_at: status === "AVAILABLE" ? "2026-12-21T12:21:55Z" : null,
-  sha256: status === "AVAILABLE" ? "a1b2c3d4e5f6" : null,
-});
+/** Model files (*.joblib) are optional and training-only; other artifacts here are read by the API. */
+export const artifact = (name: string, status: ArtifactStatus = "VERIFIED", extra: Partial<ModelArtifact> = {}): ModelArtifact => {
+  const modelFile = name.endsWith(".joblib");
+  const present = status !== "MISSING" && status !== "NOT_DEPLOYED";
+  return {
+    name,
+    status,
+    required: !modelFile,
+    kind: modelFile ? "model_file" : "serving_output",
+    detail: status === "VERIFIED" ? "SHA-256 and size match the manifest." : "",
+    size_bytes: present ? 3471 : null,
+    modified_at: present ? "2026-12-21T12:21:55Z" : null,
+    sha256: present ? "a1b2c3d4e5f6" : null,
+    ...extra,
+  };
+};
 
 export function overviewFixture(overrides: Partial<ModelOverviewResponse> = {}): ModelOverviewResponse {
   return {
     generated_at: "2026-12-23T04:00:00Z",
     data_notice: "All models were trained and evaluated on synthetic data. Metrics are not real-world performance.",
     selected_mule_model: "Logistic Regression",
+    artifact_manifest: {
+      status: "LOADED", detail: "", manifest_version: 1, generated_at: "2026-12-23T00:00:00+00:00", artifact_count: 25,
+      training_requirements: { "scikit-learn": "1.6.1", xgboost: "2.1.4", joblib: "1.4.2", numpy: "2.1.3", shap: "0.47.2" },
+    },
     models: [
       {
         key: "isolation_forest", name: "Isolation Forest", task: "anomaly_detection", role: "IN_USE", version: "Phase 2 v1",
@@ -36,7 +57,11 @@ export function overviewFixture(overrides: Partial<ModelOverviewResponse> = {}):
         trained_at: "2026-12-21T12:21:55Z", learning: "Supervised on synthetic generator labels.",
         purpose: "Compared against the selected model; not used for scoring.", output: "Comparison only.",
         feature_count: 23, features: [], status: "ARTIFACT_MISSING",
-        artifacts: [artifact("models/xgboost_mule.joblib", "MISSING")], details: {},
+        artifacts: [
+          artifact("models/xgboost_mule.joblib", "NOT_DEPLOYED", { detail: "Training-only model file, not part of this deployment." }),
+          artifact("models/metrics.json", "MISSING", { detail: "Required by the API but not present in this deployment." }),
+        ],
+        details: {},
       },
     ],
     evaluations: [

@@ -4,14 +4,14 @@ Strictly read-only. Everything comes from what the Phase 2 pipelines already pro
   * models/metrics.json, account_shap.json, mule_predictions.csv, anomaly_scores.json (v1, in use)
   * models_v2/metrics_v2.json (hardened leakage-aware re-evaluation; validation only)
   * logins.anomaly_score / accounts.mule_probability / model_runs in the database
-Model pickles (*.joblib) are never loaded — their presence, size, time and hash are reported only.
+Model pickles (*.joblib) are never loaded: they are training-only. Every artifact's integrity is checked
+against the committed manifest (app/artifact_integrity.py) and reported, never assumed.
 Generator ground-truth labels (is_mule_label, is_attack_label) are never returned to clients; they
 appear only inside the stored evaluation metrics, which are clearly marked as synthetic.
 """
 from __future__ import annotations
 
 import csv
-import hashlib
 import json
 import logging
 from dataclasses import dataclass
@@ -23,7 +23,8 @@ import pandas as pd
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.config import ARTIFACTS_DIR
+from app import artifact_integrity as integrity
+from app.config import ARTIFACTS_DIR, BACKEND_DIR
 from app.ml.features import (
     ANOMALY_FEATURE_COLUMNS,
     MULE_FEATURE_COLUMNS,
@@ -95,8 +96,8 @@ NUMERIC_UNUSUAL_PERCENTILE = 95.0  # a numeric factor is unusual at or above the
 
 
 # ------------------------------------------------------------------ artifacts
-_hash_cache: Dict[Tuple[str, int, int], str] = {}
 _json_cache: Dict[Tuple[str, int, int], Any] = {}
+REQUIREMENTS_FILE = BACKEND_DIR / "requirements.txt"
 
 
 def _stamp(path: Path) -> Optional[Tuple[str, int, int]]:
@@ -107,27 +108,38 @@ def _stamp(path: Path) -> Optional[Tuple[str, int, int]]:
     return (str(path), st.st_mtime_ns, st.st_size)
 
 
-def artifact_info(path: Path) -> dict:
-    """Presence, size, modification time and short SHA-256 of an artifact (never unpickled)."""
-    rel = path.relative_to(ARTIFACTS_DIR).as_posix()
-    stamp = _stamp(path)
-    if stamp is None or not path.is_file():
-        return {"name": rel, "status": "MISSING", "size_bytes": None, "modified_at": None, "sha256": None}
-    if stamp[2] == 0:
-        return {"name": rel, "status": "EMPTY", "size_bytes": 0, "modified_at": None, "sha256": None}
-    if stamp not in _hash_cache:
-        h = hashlib.sha256()
-        with path.open("rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 20), b""):
-                h.update(chunk)
-        _hash_cache[stamp] = h.hexdigest()[:12]
-    return {
-        "name": rel,
-        "status": "AVAILABLE",
-        "size_bytes": stamp[2],
-        "modified_at": datetime.fromtimestamp(stamp[1] / 1e9, tz=timezone.utc),
-        "sha256": _hash_cache[stamp],
-    }
+def artifact_info(path: Path, manifest: Optional[integrity.Manifest] = None, pins: Optional[Dict[str, str]] = None) -> dict:
+    """Integrity status of one artifact against the manifest (see app/artifact_integrity.py; never unpickled)."""
+    manifest = manifest if manifest is not None else integrity.load_manifest(ARTIFACTS_DIR)
+    pins = pins if pins is not None else integrity.training_pins(REQUIREMENTS_FILE)
+    return integrity.artifact_status(ARTIFACTS_DIR, path.relative_to(ARTIFACTS_DIR).as_posix(), manifest, pins)
+
+
+def _v2_model_files(manifest: integrity.Manifest) -> List[str]:
+    """The v2 model files: the manifest's inventory (its paths are validated) plus any present on disk.
+
+    Listing from the manifest keeps the card the same whether or not the training-only files are deployed;
+    absent ones are reported as NOT_DEPLOYED instead of disappearing.
+    """
+    listed = {rel for rel in manifest.entries if rel.startswith("models_v2/") and rel.endswith(".joblib")}
+    on_disk = {f"models_v2/{p.name}" for p in MODELS_V2_DIR.glob("*.joblib")}
+    return sorted(listed | on_disk)
+
+
+def card_status(infos: List[dict], out_of_sync: bool) -> str:
+    """A model is AVAILABLE only with evidence: every artifact the API reads for it is verified and in sync."""
+    required = [a for a in infos if a["required"]]
+    if any(a["status"] == integrity.INTEGRITY_FAILED for a in infos):
+        return "INTEGRITY_FAILED"  # any tampered or unsafe file, served or not
+    if any(a["status"] == integrity.INCOMPATIBLE for a in required):
+        return "INCOMPATIBLE"
+    if any(a["status"] == integrity.MISSING for a in required):
+        return "ARTIFACT_MISSING"
+    if not required or any(a["status"] == integrity.NOT_CONFIGURED for a in required):
+        return "NOT_CONFIGURED"
+    if out_of_sync:
+        return "OUT_OF_SYNC"
+    return "AVAILABLE"
 
 
 def read_json(path: Path) -> Optional[Any]:
@@ -401,6 +413,8 @@ def overview(db: Session) -> dict:
     predictions = read_predictions()
     checks = sync_checks(db, v1, predictions, shap)
     check_by_key = {c["key"]: c for c in checks}
+    manifest = integrity.load_manifest(ARTIFACTS_DIR)
+    pins = integrity.training_pins(REQUIREMENTS_FILE)
 
     v1_trained = _parse_dt(v1.get("trained_at")) if isinstance(v1, dict) else None
     v2_generated = _parse_dt(v2.get("generated_at")) if isinstance(v2, dict) else None
@@ -419,10 +433,9 @@ def overview(db: Session) -> dict:
             split_counts[r["split"]] += 1
 
     def card(key, name, task, role, version, trained, learning, purpose, output, features, artifacts, sync_keys=(), details=None):
-        infos = [artifact_info(p) for p in artifacts]
-        missing = [a for a in infos if a["status"] != "AVAILABLE"]
+        infos = [artifact_info(p, manifest, pins) for p in artifacts]
         out_of_sync = [check_by_key[k] for k in sync_keys if check_by_key.get(k, {}).get("status") == "OUT_OF_SYNC"]
-        status = "ARTIFACT_MISSING" if missing else "OUT_OF_SYNC" if out_of_sync else "AVAILABLE"
+        status = card_status(infos, bool(out_of_sync))
         return {
             "key": key, "name": name, "task": task, "role": role, "version": version, "trained_at": trained,
             "learning": learning, "purpose": purpose, "output": output, "feature_count": len(features),
@@ -453,6 +466,8 @@ def overview(db: Session) -> dict:
             artifacts += [MODELS_DIR / "mule_predictions.csv", MODELS_DIR / "account_shap.json", MODELS_DIR / "mule_features_snapshot.csv", MODELS_DIR / "metrics.json"]
         if name == "XGBoost":
             artifacts.append(MODELS_DIR / "xgboost_shap.json")
+        if not is_sel:
+            artifacts.append(MODELS_DIR / "metrics.json")  # where a candidate's evaluation comes from
         models.append(card(
             f"mule_{_slug(name)}", name, "mule_detection", "IN_USE" if is_sel else "CANDIDATE", "Phase 2 v1", v1_trained,
             "Supervised on synthetic generator labels.",
@@ -472,7 +487,7 @@ def overview(db: Session) -> dict:
             "Leakage-aware re-evaluation of the same model types (group-disjoint folds, login-time-only anomaly features, inductive graph features).",
             "Evaluation metrics and held-out SHAP summaries only; these models do not score any record in the app.",
             MULE_FEATURE_COLUMNS,
-            sorted(p for p in MODELS_V2_DIR.glob("*.joblib")) or [MODELS_V2_DIR / "full_grouped_logistic_regression.joblib"],
+            [MODELS_V2_DIR / "metrics_v2.json", *(ARTIFACTS_DIR / rel for rel in _v2_model_files(manifest))],
         ))
 
     global_importance = []
@@ -539,6 +554,7 @@ def overview(db: Session) -> dict:
         "generated_at": datetime.now(timezone.utc),
         "data_notice": "All models were trained and evaluated on synthetic data. Metrics are not real-world performance.",
         "selected_mule_model": selected,
+        "artifact_manifest": integrity.manifest_summary(manifest),
         "models": models,
         "evaluations": evals,
         "sync_checks": checks,

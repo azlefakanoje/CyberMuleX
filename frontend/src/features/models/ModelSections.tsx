@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { EvaluationRegime, ModelCard, ModelOverviewResponse } from "../../api/types";
+import type { ArtifactStatus, EvaluationRegime, ModelCard, ModelOverviewResponse } from "../../api/types";
 import { BarList } from "../../components/charts/BarList";
 import { DataTableView } from "../../components/charts/DataTableView";
 import { GroupedColumnChart } from "../../components/charts/GroupedColumnChart";
@@ -16,9 +16,20 @@ export const formatMetric = (v: number | null | undefined) => (v === null || v =
 
 const ROLE_LABEL: Record<ModelCard["role"], string> = { IN_USE: "In use", CANDIDATE: "Candidate (not used)", VALIDATION: "Validation only" };
 const STATUS_LABEL: Record<ModelCard["status"], string> = {
-  AVAILABLE: "Artifacts available",
+  AVAILABLE: "Available and verified",
   ARTIFACT_MISSING: "Artifact missing",
+  INTEGRITY_FAILED: "Integrity check failed",
+  INCOMPATIBLE: "Incompatible",
+  NOT_CONFIGURED: "Not configured",
   OUT_OF_SYNC: "Out of sync with database",
+};
+const ARTIFACT_STATUS_LABEL: Record<ArtifactStatus, string> = {
+  VERIFIED: "Verified",
+  MISSING: "Missing",
+  NOT_DEPLOYED: "Not deployed",
+  INTEGRITY_FAILED: "Integrity check failed",
+  INCOMPATIBLE: "Incompatible",
+  NOT_CONFIGURED: "Not verified",
 };
 const TASK_LABEL: Record<ModelCard["task"], string> = {
   anomaly_detection: "Login anomaly detection",
@@ -53,9 +64,31 @@ export function SyntheticNotice({ text }: { text: string }) {
 }
 
 // ------------------------------------------------------------------ model overview
+function ManifestNotice({ manifest }: { manifest: Data["artifact_manifest"] }) {
+  if (manifest.status === "LOADED") {
+    return (
+      <p className="model-manifest">
+        Integrity manifest: {manifest.artifact_count} artifacts
+        {manifest.generated_at ? <> recorded <DateTime value={manifest.generated_at} /></> : null}.
+      </p>
+    );
+  }
+  return (
+    <p className="alert alert--error" role="alert">
+      Artifact integrity cannot be verified ({manifest.status.toLowerCase()}): {manifest.detail} No model is shown as available until it can be.
+    </p>
+  );
+}
+
 export function ModelsPanel({ data, index }: { data: Data; index: number }) {
   return (
-    <Panel title="Models" icon={<Icon name="layers" />} index={index} note="Model files are never loaded by this page; availability is checked from the files themselves.">
+    <Panel
+      title="Models"
+      icon={<Icon name="layers" />}
+      index={index}
+      note="Scores are stored by the training pipeline; model files are never loaded. Every artifact is checked against a committed SHA-256 manifest."
+    >
+      <ManifestNotice manifest={data.artifact_manifest} />
       <ul className="model-cards" aria-label="Models">
         {data.models.map((m) => (
           <li key={m.key} className={`model-card model-card--${m.role.toLowerCase()}`} data-testid={`model-${m.key}`}>
@@ -83,15 +116,18 @@ export function ModelsPanel({ data, index }: { data: Data; index: number }) {
                   <li key={a.name} className={`artifact artifact--${a.status.toLowerCase()}`}>
                     <span className="mono artifact__name">{a.name}</span>
                     <span className="artifact__meta">
-                      {a.status === "AVAILABLE" ? (
+                      <strong className={`artifact__status artifact__status--${a.status.toLowerCase()}`}>{ARTIFACT_STATUS_LABEL[a.status]}</strong>
+                      {" · "}
+                      {a.required ? "read by the API" : a.kind === "model_file" ? "model file (training only)" : "optional"}
+                      {a.size_bytes !== null && (
                         <>
+                          {" · "}
                           {formatBytes(a.size_bytes)} · sha256 <span className="mono">{a.sha256}</span> · saved{" "}
                           {a.modified_at ? <DateTime value={a.modified_at} /> : "—"}
                         </>
-                      ) : (
-                        <strong className="artifact__missing">{a.status === "MISSING" ? "Missing" : "Empty file"}</strong>
                       )}
                     </span>
+                    {a.detail && <span className="artifact__detail">{a.detail}</span>}
                   </li>
                 ))}
               </ul>

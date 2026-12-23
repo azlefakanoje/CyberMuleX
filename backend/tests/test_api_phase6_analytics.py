@@ -23,6 +23,10 @@ from app.main import app
 from app.models import Account, AuthUser, Case, CaseActivity, CustomerUser, Transaction
 from app.security import create_access_token
 
+# Sign in with a test-owned account created for this run (tests/accounts.py), never a local account or the
+# demo password from .env.
+pytestmark = pytest.mark.usefixtures("test_lead_account")
+
 URL = "/api/dashboard/analytics"
 
 
@@ -33,9 +37,9 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture(scope="module")
-def auth() -> Dict[str, str]:
+def auth(test_lead_account) -> Dict[str, str]:
     with SessionLocal() as db:
-        u = db.scalars(select(AuthUser).order_by(AuthUser.id)).first()
+        u = db.scalars(select(AuthUser).where(AuthUser.username == test_lead_account.username)).one()
     return {"Authorization": f"Bearer {create_access_token(u.username, u.id, u.role)[0]}"}
 
 

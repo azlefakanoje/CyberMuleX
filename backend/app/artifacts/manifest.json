@@ -1,0 +1,188 @@
+{
+  "artifacts": {
+    "models/account_shap.json": {
+      "format": "cybermulex.account_shap.v1",
+      "required": true,
+      "sha256": "7f77a38aa82003f259f4fbc17d910aa1f55dfed88c15319d48d7981ec0d90185",
+      "size_bytes": 314373
+    },
+    "models/anomaly_scores.json": {
+      "format": "cybermulex.anomaly_scores.v1",
+      "required": true,
+      "sha256": "1c35691f509eb151fe88980bd6735d779e4b091585f552d38fd65d7d2233724b",
+      "size_bytes": 243681
+    },
+    "models/isolation_forest.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "dc6fe437c14585c1b3938ddbfdb82be89530aa8411cdb3ddee66955e356fb3b4",
+      "size_bytes": 1938902
+    },
+    "models/logistic_regression_mule.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "ad6d35fc484e3608750589edb174622fd2b5d57e851c5733076cc159d2c9d37a",
+      "size_bytes": 3471
+    },
+    "models/metrics.json": {
+      "format": "cybermulex.metrics.v1",
+      "required": true,
+      "sha256": "61d3e4a832f19cb1dbe68b26d12aff2f566fb30d0f60b6e47caf623d2280ac5e",
+      "size_bytes": 4028
+    },
+    "models/mule_features_snapshot.csv": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "3600e445f6bd85dc78771eba9c3b0052e07588e2e25a715d653f9c1a218a5b5c",
+      "size_bytes": 31419
+    },
+    "models/mule_predictions.csv": {
+      "format": "cybermulex.mule_predictions.v1",
+      "required": true,
+      "sha256": "918a13fac684d33d8fb8ad80ed63a228621e6cf3c4e35f8eec78dbda050fa543",
+      "size_bytes": 16538
+    },
+    "models/random_forest_mule.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "f0aa363576078da2b2ee0a9b247de09a4bfe20bdd46158cffda4cc011d2d1bc5",
+      "size_bytes": 326679
+    },
+    "models/xgboost_mule.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "67542fa424984e0d332d583dacfa91c4f1f7bb4b6d09f4f46a6190b95bd76301",
+      "size_bytes": 148504
+    },
+    "models/xgboost_shap.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "134cf59d2aaf451e687eaf964176277cec159ec5cb1f1f62b257e192390a3557",
+      "size_bytes": 316264
+    },
+    "models_v2/behaviour_only_grouped_logistic_regression.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "b29a72f82988e410783b1c1acf4cbacf65c23f4d32c1af804fcfced34ba2432b",
+      "size_bytes": 3345
+    },
+    "models_v2/behaviour_only_grouped_random_forest.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "79510d4973afd4c7dcb8e23821ad93fe3121a0dcb3ca9e66cd07f9ecabc89ac0",
+      "size_bytes": 346777
+    },
+    "models_v2/behaviour_only_grouped_xgboost.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "8a599a92f83eac5f13c25bba03e0ffd64e69b618af1c86564b70596e1d631e7c",
+      "size_bytes": 153373
+    },
+    "models_v2/full_grouped_logistic_regression.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "1dc1fe6e582837fc40b0f590b58f0c18eadd596f806434b5fd4970e9b5fec34a",
+      "size_bytes": 3503
+    },
+    "models_v2/full_grouped_random_forest.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "e296f946584c7fe7bf12282eca3949807cd429a09439e8c64838b472ace6a5cf",
+      "size_bytes": 342231
+    },
+    "models_v2/full_grouped_xgboost.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "7e00cac84f38bd01a5160d6a171386b93b9bed5eed2637c1a089665215cc6490",
+      "size_bytes": 151321
+    },
+    "models_v2/isolation_forest_login_only.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "e51d4defefd47dbd8be336c26c527a27cd61b971b9d3105b78acf61a30e828a5",
+      "size_bytes": 2390555
+    },
+    "models_v2/isolation_forest_session.joblib": {
+      "format": "joblib-pickle",
+      "required": false,
+      "sha256": "848115f1a7477bf8085051dc75e09187b4685ee7603658c44fdd6e078d3ccad2",
+      "size_bytes": 1951030
+    },
+    "models_v2/metrics_v2.json": {
+      "format": "cybermulex.metrics_v2.phase2_hardened_v2",
+      "required": true,
+      "sha256": "b4f91c842701d727c8ec4633ee9c913b18f7220828e4f0f76ec168f8e190430f",
+      "size_bytes": 36214
+    },
+    "models_v2/shap_test_only_behaviour_only_grouped.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "e1988e03d40f36addd4365bfdd1621f55a56609f2c4416d8d3674f61b8911920",
+      "size_bytes": 66616
+    },
+    "models_v2/shap_test_only_behaviour_only_inductive.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "a9ab0ecd00b8585c8fe717f835df8a9c374a293d43e2e7b9b1c1c98801ada10b",
+      "size_bytes": 66306
+    },
+    "models_v2/shap_test_only_full_grouped.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "93224ad783c73e80acce533e19c8c5bba43ac547dea1ae17a21d49e159ad466e",
+      "size_bytes": 66279
+    },
+    "models_v2/shap_test_only_xgb_behaviour_only_grouped.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "b47c59a2e8a87292970356d511aa20b419c7c99466ed4c569c45b8f38e6a72d7",
+      "size_bytes": 67429
+    },
+    "models_v2/shap_test_only_xgb_behaviour_only_inductive.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "9e87c6d2b95704281e3e0fded452d8b8fe1b438d9a5d4410811eb31b34d31bf8",
+      "size_bytes": 66482
+    },
+    "models_v2/shap_test_only_xgb_full_grouped.json": {
+      "format": "reference-output",
+      "required": false,
+      "sha256": "51c6a496fc7427ef0ee08b943b16a747eebdd6d4c5dab9d4d9f04099695bcf24",
+      "size_bytes": 66343
+    }
+  },
+  "data_notice": "Synthetic data only. Hashes identify files; they say nothing about model quality.",
+  "generated_at": "2026-12-23T10:46:11+00:00",
+  "generator": "scripts/build_artifact_manifest.py",
+  "manifest_version": 1,
+  "models": {
+    "training_command": {
+      "v1": "python -m app.ml.train",
+      "v2": "python -m app.ml.train_v2"
+    },
+    "v1": {
+      "anomaly_model": "Isolation Forest",
+      "mule_models": [
+        "Logistic Regression",
+        "Random Forest",
+        "XGBoost"
+      ],
+      "seed": 42,
+      "selected_mule_model": "Logistic Regression",
+      "trained_at": "2026-12-21T12:21:55.785359",
+      "version": "Phase 2 v1"
+    },
+    "v2": {
+      "generated_at": "2026-12-21T13:05:49.195024+00:00",
+      "seed": 42,
+      "version": "phase2_hardened_v2"
+    }
+  },
+  "training_requirements": {
+    "joblib": "1.4.2",
+    "numpy": "2.1.3",
+    "scikit-learn": "1.6.1",
+    "shap": "0.47.2",
+    "xgboost": "2.1.4"
+  }
+}

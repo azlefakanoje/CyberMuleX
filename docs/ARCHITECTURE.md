@@ -49,6 +49,7 @@ flowchart TB
 | 2. Train | `python -m app.ml.train` | `logins.anomaly_score`, `accounts.mule_probability`, `model_runs`; `artifacts/models/*` |
 | 3. Build cases | `python -m app.engine.case_builder` | `cases`, `case_events`, `response_actions`; `artifacts/engine/` |
 | Optional | `python -m app.ml.train_v2` | `artifacts/models_v2/*` only. It does not touch the database or the v1 artifacts |
+| 4. Record | `python -m scripts.build_artifact_manifest` | `artifacts/manifest.json`: SHA-256, size and format of every ML artifact, and the training-library pins ([ML_ARTIFACTS.md](ML_ARTIFACTS.md)) |
 
 The case builder is idempotent. Re-running it refreshes derived scores but keeps an investigator's
 status changes.

@@ -17,7 +17,10 @@ from app.main import ProductionConfigError, create_app
 GOOD = {
     "environment": "production",
     "secret_key": "s" * 64,
+    "mfa_encryption_key": "m" * 64,  # required in production; pinned so the local .env does not matter
     "demo_investigator_password": "a-long-unique-demo-pass",
+    # Pinned so the demo-password checks below apply whatever the local .env says about seeding.
+    "seed_demo_investigator": True,
     "database_url": "postgresql://cmx:db-password@db.internal:5432/cybermulex",
     "allow_sqlite_fallback": False,
     "cors_origins": "https://cybermulex.vercel.app",
@@ -136,6 +139,7 @@ def test_render_environment_starts_with_only_the_documented_variables(monkeypatc
         "DATABASE_URL": "postgres://cybermulex:pw@dpg-abc-a/cybermulex",
         "ALLOW_SQLITE_FALLBACK": "false",
         "SECRET_KEY": "k" * 43,
+        "MFA_ENCRYPTION_KEY": "e" * 43,  # render.yaml: generateValue
         "DEMO_INVESTIGATOR_PASSWORD": "a-long-unique-demo-pass",
         "CORS_ORIGINS": "https://cybermulex.vercel.app",
     }

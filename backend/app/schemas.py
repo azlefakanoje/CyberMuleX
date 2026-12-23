@@ -714,10 +714,24 @@ class AnalyticsResponse(BaseModel):
 # ---------------------------------------------------------------- Phase 7: model intelligence
 class ArtifactOut(BaseModel):
     name: str = Field(description="Path relative to the artifacts directory.")
-    status: Literal["AVAILABLE", "MISSING", "EMPTY"]
+    status: Literal["VERIFIED", "MISSING", "NOT_DEPLOYED", "INTEGRITY_FAILED", "INCOMPATIBLE", "NOT_CONFIGURED"] = Field(
+        description="Integrity against the committed manifest (app/artifact_integrity.py). Model files are never loaded."
+    )
+    required: bool = Field(description="True when the API reads this artifact; model files and reference outputs are optional.")
+    kind: Literal["model_file", "serving_output", "reference_output"]
+    detail: str
     size_bytes: Optional[int]
     modified_at: Optional[datetime]
     sha256: Optional[str] = Field(description="First 12 hex characters of the file's SHA-256.")
+
+
+class ArtifactManifestOut(BaseModel):
+    status: Literal["LOADED", "MISSING", "INVALID", "UNSUPPORTED"]
+    detail: str
+    manifest_version: int
+    generated_at: Optional[str]
+    artifact_count: int
+    training_requirements: Dict[str, str] = Field(description="Library versions the model files were produced with.")
 
 
 class ModelCard(BaseModel):
@@ -732,7 +746,9 @@ class ModelCard(BaseModel):
     output: str
     feature_count: int
     features: List[str]
-    status: Literal["AVAILABLE", "ARTIFACT_MISSING", "OUT_OF_SYNC"]
+    status: Literal["AVAILABLE", "ARTIFACT_MISSING", "INTEGRITY_FAILED", "INCOMPATIBLE", "NOT_CONFIGURED", "OUT_OF_SYNC"] = Field(
+        description="AVAILABLE only when every artifact the API reads for this model is verified and in sync with the database."
+    )
     artifacts: List[ArtifactOut]
     details: Dict[str, Any]
 
@@ -814,6 +830,7 @@ class ModelOverviewResponse(BaseModel):
     generated_at: datetime
     data_notice: str
     selected_mule_model: Optional[str]
+    artifact_manifest: ArtifactManifestOut
     models: List[ModelCard]
     evaluations: List[EvaluationRegime]
     sync_checks: List[SyncCheck]

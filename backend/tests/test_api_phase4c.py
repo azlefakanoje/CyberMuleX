@@ -16,7 +16,6 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app import graph_artifacts
-from app.config import settings
 from app.database import Base, SessionLocal, engine, get_db
 from app.dependencies import get_current_investigator
 from app.engine.case_builder import ENGINE_ARTIFACTS_DIR, GRAPHS_DIR
@@ -26,6 +25,11 @@ from app.graph_artifacts import get_graphs_dir
 from app.main import app
 from app.models import Account, AuthUser, Case, CaseEvent, CustomerUser, Transaction
 from app.security import create_access_token
+from tests.accounts import TEST_LEAD, provisioned_lead_id
+
+# Sign in with a test-owned account created for this run (tests/accounts.py), never a local account or the
+# demo password from .env.
+pytestmark = pytest.mark.usefixtures("test_lead_account")
 
 ENDPOINT_SUFFIXES = ["/timeline", "/graph", "/risk"]
 DEMO = "CMX-1024"
@@ -38,10 +42,10 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture(scope="module")
-def auth(client: TestClient) -> Dict[str, str]:
+def auth(client: TestClient, test_lead_account) -> Dict[str, str]:
     resp = client.post(
         "/api/auth/login",
-        json={"username": settings.demo_investigator_username, "password": settings.demo_investigator_password},
+        json={"username": TEST_LEAD.username, "password": TEST_LEAD.password},
     )
     assert resp.status_code == 200, resp.text
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
@@ -71,7 +75,7 @@ def _assert_safe_error(resp, status_code: int) -> None:
 def test_requires_authentication(client: TestClient, suffix: str):
     assert client.get(f"/api/cases/{DEMO}{suffix}").status_code == 401
     expired, _ = create_access_token(
-        settings.demo_investigator_username, 1, "lead_investigator", expires_delta=timedelta(seconds=-5)
+        TEST_LEAD.username, provisioned_lead_id(), TEST_LEAD.role, expires_delta=timedelta(seconds=-5)
     )
     resp = client.get(f"/api/cases/{DEMO}{suffix}", headers={"Authorization": f"Bearer {expired}"})
     assert resp.status_code == 401 and resp.json()["detail"] == "Token has expired."

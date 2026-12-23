@@ -24,6 +24,7 @@ from app.migrations import apply_migrations, pending_migrations
 from app.logging_config import configure_logging
 from app.dependencies import require_permission
 from app.permissions import CASES_READ
+from app.request_limits import RequestBodyLimitMiddleware
 from app.routers import admin, auth, cases, dashboard, health, model_runs, workflow
 
 logger = logging.getLogger("cybermulex.api")
@@ -109,6 +110,10 @@ def create_app(cfg: Settings = settings) -> FastAPI:
         redoc_url="/redoc" if docs else None,
         openapi_url="/openapi.json" if docs else None,
     )
+
+    # Added first, so it runs inside the host/HTTPS/security-header middleware and CORS: 413 answers get
+    # the same headers as every other response.
+    application.add_middleware(RequestBodyLimitMiddleware, max_bytes=cfg.max_request_body_bytes)
 
     @application.middleware("http")
     async def https_and_security_headers(

@@ -237,13 +237,32 @@ cd frontend && npm run typecheck                # TypeScript
 cd frontend && npm run build                    # type-check and production build into frontend/dist
 ```
 
-Several backend tests compare API results with the contents of the local database, and assume the
-freshly generated state: no case closed, no notes. If you have changed cases through the app, point the
-suite at a clean copy:
+### Test data prerequisite (backend)
+
+The backend suite needs the **pristine synthetic dataset**: the SQLite database these ML artifacts were
+produced with. Its state is fixed: no case closed, no notes.
+- **Not in Git.** Database files are git-ignored, so a fresh clone does not contain it. On an empty
+  database, the data-backed tests fail.
+- **Identity.** SHA-256 `a75030ce4f2badceb35acab198d96ae15ffee56e1ee7843ea72221c4e7d0dc61`, 1,601,536
+  bytes. The maintainer keeps the reference copy outside the repository; obtain it from them. It contains
+  synthetic data only, but do not publish it.
+- **Always test a disposable copy.** The suite writes to the database it uses: a temporary test account,
+  sign-in records, workflow changes and migrations. Never point it at your working database.
 
 ```bash
-DATABASE_URL=sqlite:////absolute/path/clean.db SQLITE_FALLBACK_URL=sqlite:////absolute/path/clean.db .venv/bin/python -m pytest
+cp /path/to/cybermulex.pristine.db /tmp/cmx-test.db                       # a fresh copy for every run
+shasum -a 256 /path/to/cybermulex.pristine.db                             # must match the hash above
+cd backend
+DATABASE_URL=sqlite:////tmp/cmx-test.db SQLITE_FALLBACK_URL=sqlite:////tmp/cmx-test.db .venv/bin/python -m pytest
 ```
+
+- **Nothing else to generate.** No other generated file is needed: the case-builder test regenerates
+  its own seed file, and model files (`*.joblib`) are optional.
+- **Regenerating instead.** `seed_db` followed by `app.ml.train` retrains the models and rewrites the
+  tracked model outputs. That is a different workflow ([docs/ML_ARTIFACTS.md](docs/ML_ARTIFACTS.md)), not
+  a way to recreate this baseline.
+- **PostgreSQL.** To run the suite against PostgreSQL, see
+  [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#6-schema-changes-and-migrations).
 
 ## Security
 
@@ -285,7 +304,7 @@ data load, backups, verification and rollback are in [docs/DEPLOYMENT.md](docs/D
   [docs/SECURITY.md](docs/SECURITY.md#known-limitations).
 - **Migrations:** a small additive migration runner (`python -m app.migrations`); there is no Alembic,
   and destructive schema changes still need manual SQL.
-- **Generated artifacts:** the four `models/*.joblib` files are git-ignored, so a fresh clone or deploy
-  shows them as missing on the Model Intelligence page until `app.ml.train` is run. The API never loads
-  them.
+- **Model files:** all `*.joblib` model files are git-ignored and never loaded by the API, which
+  serves stored scores. A fresh clone or deploy shows them as *Not deployed*. Every artifact is checked
+  against a committed SHA-256 manifest ([docs/ML_ARTIFACTS.md](docs/ML_ARTIFACTS.md)).
 - **Timezones:** case data uses Indian Standard Time wall-clock values; workflow timestamps are UTC.

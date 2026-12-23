@@ -18,11 +18,14 @@ Local development is unchanged: SQLite, `ENVIRONMENT=development`, the Vite prox
 1. **Secrets.** Do not reuse the local `.env` values in production. You will need:
    - a demo investigator password of **at least 12 characters**, used only in production;
    - nothing else by hand: Render generates `SECRET_KEY` (`generateValue: true`).
-2. **Model artifacts.** `backend/app/artifacts/models/*.joblib` (4 files) are git-ignored, so Render will not
-   receive them. The API never loads these pickles. The Model Intelligence page will mark those four
-   artifacts as *missing*, while their JSON metrics, and the tracked `models_v2` artifacts, are still
-   shown. If you want them shown as present, that is a decision about committing binaries; it is not
-   required for the app to work.
+2. **Model artifacts.** The API never runs a model or loads a model file; it serves scores stored in the
+   database and stored JSON/CSV outputs.
+   - All `*.joblib` model files (4 in `models/`, 8 in `models_v2/`) are git-ignored, so Render does not
+     receive them. The Model Intelligence page shows them as **Not deployed** and the models as **Available and
+     verified**.
+   - Every artifact is checked against the committed SHA-256 manifest. Run
+     `.venv/bin/python -m scripts.build_artifact_manifest --check` before deploying.
+   - See [ML_ARTIFACTS.md](ML_ARTIFACTS.md) for generation, integrity statuses and recovery.
 3. **Dependencies.** `backend/requirements.txt` pins the versions that were tested and audited for local
    development, tests and offline training. Reinstall them locally
    (`cd backend && .venv/bin/pip install -r requirements.txt`). Render installs only
@@ -31,9 +34,9 @@ Local development is unchanged: SQLite, `ENVIRONMENT=development`, the Vite prox
    `shap==0.47.2` has no prebuilt Linux wheel for Python 3.13, so it would otherwise be compiled during
    the build.
 4. **What gets published.** Render and Vercel deploy from the Git repository. `.env`, `*.db`,
-   `backend/app/artifacts/data/*.csv`, the four `models/*.joblib` files and `frontend/dist/` are
-   git-ignored. The tracked artifacts (engine graphs, model JSON/CSV outputs and the `models_v2` files) are
-   synthetic and are published with the repository.
+   `backend/app/artifacts/data/*.csv`, every `*.joblib` model file and `frontend/dist/` are git-ignored.
+   The tracked artifacts (engine graphs, model JSON/CSV outputs, `models_v2` metrics and SHAP summaries,
+   and `artifacts/manifest.json`) are synthetic and are published with the repository.
 5. **Plans and costs.** `render.yaml` sets no `plan`, so Render applies its Blueprint defaults, which
    are paid. Figures below are from Render's documentation and pricing page as checked on 2026-12-23;
    confirm them in the dashboard before applying:
@@ -51,15 +54,31 @@ Local development is unchanged: SQLite, `ENVIRONMENT=development`, the Vite prox
 At startup the API **refuses to start** and logs every problem (by setting name, never by value) if:
 
 - `SECRET_KEY` is the development default or shorter than 32 characters;
-- `DEMO_INVESTIGATOR_PASSWORD` is the development default or shorter than 12 characters;
+- `MFA_ENCRYPTION_KEY` is missing, shorter than 32 characters or equal to `SECRET_KEY`;
+- `DEMO_INVESTIGATOR_PASSWORD` is the development default or shorter than 12 characters, while
+  `SEED_DEMO_INVESTIGATOR` is on (with seeding off, it is not needed);
 - `DATABASE_URL` is not PostgreSQL, or `ALLOW_SQLITE_FALLBACK` is true;
 - `CORS_ORIGINS` is empty, `*`, non-https, localhost, or contains a path;
 - no allowed host is configured, or one is `*` or localhost;
-- HTTPS enforcement has been turned off.
+- `FORCE_HTTPS` has been set to false;
+- `PASSWORD_MIN_LENGTH` is below 12;
+- `MFA_REQUIRED_ROLES` names a role that does not exist.
 
-In production the API also enforces HTTPS, checks the `Host` header, sends security headers, disables
-the interactive API docs, hides error details from clients and writes redacted JSON logs. See
-[SECURITY.md](SECURITY.md) for the full list of controls.
+In every environment it also refuses to start if `AUTO_MIGRATE=false` and migrations are pending.
+
+At every start it **logs a warning** (in any environment) when:
+- `SECRET_KEY` is the development default or short;
+- `MFA_REQUIRED_ROLES` names an unknown role;
+- the demo password is the development default while seeding is on;
+- in production, `SEED_DEMO_INVESTIGATOR` is on.
+
+At runtime, production also:
+- enforces HTTPS and checks the `Host` header;
+- sends security headers and refuses request bodies over `MAX_REQUEST_BODY_BYTES` (413);
+- disables the interactive API docs;
+- hides error details from clients and writes redacted JSON logs.
+
+See [SECURITY.md](SECURITY.md) for the full list of controls.
 
 ## 3. Render: API and database
 
@@ -99,14 +118,28 @@ proxy. Do not use this start command on a host that is directly exposed to the i
 | `CORS_ORIGINS` | `https://<your-app>.vercel.app` | exact origin, comma-separated if several |
 | `ALLOWED_HOSTS` | empty or custom domains | `*.onrender.com` host is automatic |
 | `LOG_LEVEL` | `INFO` | |
-| `MFA_ENCRYPTION_KEY` | generated by Render | encrypts TOTP secrets; keep it stable after users enrol |
+| `MFA_ENCRYPTION_KEY` | generated by Render | **required in production**; encrypts TOTP secrets; keep it stable after users enrol |
 | `MFA_REQUIRED_ROLES` | `admin` | roles that must use two-step verification |
-| `SEED_DEMO_INVESTIGATOR` | unset (true) | set `false` once named accounts exist (section 10) |
+| `SEED_DEMO_INVESTIGATOR` | unset (true) | the log warns at every start while it is on; set `false` once named accounts exist (section 10) |
+| `MAX_REQUEST_BODY_BYTES` | unset (65536) | larger request bodies get 413 |
 | `AUTH_TRUSTED_PROXY_HOPS` | unset | set `1` only after confirming Render's `X-Forwarded-For` layout (see [SECURITY.md](SECURITY.md#known-limitations)) |
 | `PYTHON_VERSION` | `3.13.7` | the version the suite was run on |
 
 Sign-in protection defaults (`AUTH_RATE_LIMIT_*`, `AUTH_LOCKOUT_*`, `PASSWORD_MIN_LENGTH`) are listed in
 [`.env.example`](../.env.example).
+
+Other settings, with their defaults; leave them unset unless you have a reason:
+- **Sign-in protection:** `AUTH_RATE_LIMIT_IP_ATTEMPTS` (30), `AUTH_RATE_LIMIT_IP_WINDOW_SECONDS` (300),
+  `AUTH_RATE_LIMIT_USERNAME_FAILURES` (10), `AUTH_RATE_LIMIT_USERNAME_WINDOW_SECONDS` (900),
+  `AUTH_LOCKOUT_THRESHOLD` (5), `AUTH_LOCKOUT_MINUTES` (15), `PASSWORD_MIN_LENGTH` (12).
+- **Two-step verification:** `MFA_ISSUER` (`CyberMule X`), `MFA_CHALLENGE_MINUTES` (5).
+- **Production switches:** `FORCE_HTTPS`, `ENABLE_API_DOCS` and `LOG_FORMAT` follow `ENVIRONMENT`: in
+  production HTTPS is on, the docs are off and logs are JSON. Setting `FORCE_HTTPS=false` stops a
+  production start.
+- **Scoring and data:** `RANDOM_SEED` (42), and `RISK_WEIGHT_CYBER`, `RISK_WEIGHT_FINANCIAL`,
+  `RISK_WEIGHT_NETWORK` (0.30 / 0.30 / 0.40, which must sum to 1). These describe the stored synthetic
+  dataset, so do not change them for a deployment.
+- **Migrations:** `AUTO_MIGRATE` (true).
 
 Optional tuning (defaults are suited to a small plan): `DB_POOL_SIZE` (5), `DB_MAX_OVERFLOW` (5),
 `DB_POOL_TIMEOUT_SECONDS` (10), `DB_POOL_RECYCLE_SECONDS` (1800), `DB_CONNECT_TIMEOUT_SECONDS` (5),
@@ -190,14 +223,31 @@ and never drop, rename or rewrite data.
   migrations are pending. Apply them with
   `DATABASE_URL=... .venv/bin/python -m app.migrations` (or `--status` to list them).
 - The new columns have database defaults, so code from before this change can still insert accounts
-  after the migration. That keeps a code rollback possible: the previous commit was run against a
-  migrated copy and signed in, served cases and created an account. Tokens are not compatible across that
+  after the migration. That keeps a code rollback possible. Commit `f136981`, the last version before the
+  authentication changes, was run against a migrated copy and signed in, served cases and created an
+  account. Tokens are not compatible across that
   boundary, so after a rollback (or the roll-forward) everyone signs in again.
 - Run migrations from one instance. If the service is ever scaled out, set `AUTO_MIGRATE=false` and run
   `python -m app.migrations` once before starting the new version.
-- Migration 0001 has been tested on SQLite copies only. Its PostgreSQL DDL was compiled and reviewed
-  (`ADD COLUMN ... DEFAULT ... NOT NULL`, which PostgreSQL applies without rewriting the table), but run
+- Migration 0001 has been run on SQLite copies and on a local PostgreSQL 16.16 server. On PostgreSQL it
+  kept every row of a full pre-auth database, a second run changed nothing, the migrated schema matched a
+  fresh one exactly, and commit `f136981` still ran on the migrated database. Still run
   `python -m app.migrations --status` against the real database before and after the first deploy.
+- To run the backend tests on PostgreSQL (local, disposable server only):
+  - **`DATABASE_URL`:** a disposable PostgreSQL database loaded with the synthetic data.
+  - **`ALLOW_SQLITE_FALLBACK=false`:** so a connection problem fails instead of silently using SQLite.
+  - **`SQLITE_FALLBACK_URL`:** a *migrated* copy of the SQLite database, such as a pristine copy after
+    `python -m app.migrations`. The copy-script tests (`tests/test_copy_script.py`) read it as their source
+    and expect every current table, including `auth_events`. An empty or un-migrated file makes them fail
+    with `no such table`.
+  - **`CMX_TEST_PG_ADMIN_URL`:** a role that may create databases, so 40 of the authentication test
+    functions each get a temporary PostgreSQL database instead of SQLite.
+    - The tests refuse to start if this URL names anything other than a server on this machine
+      (`localhost`, `127.x.x.x`, `::1` or a Unix-socket directory), or if `ENVIRONMENT=production`.
+    - Left unset, everything runs on SQLite as before.
+
+  **Never point any of these at a production or shared database.** The tests write to `DATABASE_URL`,
+  and the `CMX_TEST_PG_ADMIN_URL` role creates and drops databases.
 
 For any destructive or data-changing schema change, there is still no tool. Write the SQL, test it on a
 copy, take a backup (section 7), apply it, then deploy the code. Adopt Alembic if such changes become
@@ -312,3 +362,38 @@ resets their MFA.
 
 Provider-side security settings (TLS, DDoS/WAF, database network access, account 2FA) are listed in
 [SECURITY.md](SECURITY.md#provider-side-requirements).
+
+## 12. Deployment security checklist
+
+Values marked *you supply* cannot be known in advance. Nothing in this repository sets or checks them.
+
+**Before the first deploy**
+- [ ] Choose the Render plans and region, and the database backup approach (section 7). Free databases
+      have no backups and expire.
+- [ ] Enable 2FA on the GitHub, Render and Vercel accounts.
+- [ ] Confirm no secrets are tracked: `git ls-files` shows no `.env`, database or backup files.
+
+**Render (API and database)**
+- [ ] Apply `render.yaml`. `SECRET_KEY` and `MFA_ENCRYPTION_KEY` are generated, and the database's
+      `ipAllowList` is empty.
+- [ ] *You supply:* `CORS_ORIGINS` (the exact https Vercel origin), `DEMO_INVESTIGATOR_PASSWORD` (12+
+      characters, or set `SEED_DEMO_INVESTIGATOR=false`) and `ALLOWED_HOSTS` (custom domains only).
+- [ ] The first start succeeds. A `Refusing to start in production:` log lists every setting to fix.
+- [ ] Load the data (section 5) with a temporary `/32` allow-list entry, then remove the entry.
+
+**Vercel (frontend)**
+- [ ] *You supply:* `VITE_API_BASE_URL` (the https API origin). Then narrow `connect-src` in
+      `frontend/vercel.json` from `https:` to that origin.
+
+**After deploying**
+- [ ] Run the checks in section 8: https redirect, security headers, 401 without a token, docs 404,
+      foreign origin refused.
+- [ ] `curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Content-Type: application/json' --data-binary
+      @<file over 64 KiB> $API/api/auth/login` returns **413**.
+- [ ] Create the first administrator (section 10), enrol MFA, create named accounts, then set
+      `SEED_DEMO_INVESTIGATOR=false` and disable the demo account.
+- [ ] Check Render's `X-Forwarded-For` layout before setting `AUTH_TRUSTED_PROXY_HOPS=1`
+      ([SECURITY.md](SECURITY.md#known-limitations)).
+- [ ] Take the first `pg_dump` and test restoring it into an empty database.
+- [ ] Decide who watches the Render logs and health alerts. No monitoring is configured
+      ([incident response](SECURITY.md#incident-response)).

@@ -11,12 +11,16 @@ from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.config import settings
 from app.database import Base, SessionLocal, engine, get_db
 from app.dependencies import get_current_investigator
 from app.engine.risk_scoring import classify_risk_tier
 from app.main import app
 from app.models import Account, AuthUser, Case, Transaction
+from tests.accounts import TEST_LEAD
+
+# Sign in with a test-owned account created for this run (tests/accounts.py), never a local account or the
+# demo password from .env.
+pytestmark = pytest.mark.usefixtures("test_lead_account")
 
 SEVERITY_RANK = {"LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
 TIER_ORDER = ["Monitor", "Verify", "Step-up auth", "Hold", "Block+Investigate"]
@@ -38,10 +42,10 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.fixture(scope="module")
-def auth(client: TestClient) -> Dict[str, str]:
+def auth(client: TestClient, test_lead_account) -> Dict[str, str]:
     resp = client.post(
         "/api/auth/login",
-        json={"username": settings.demo_investigator_username, "password": settings.demo_investigator_password},
+        json={"username": TEST_LEAD.username, "password": TEST_LEAD.password},
     )
     assert resp.status_code == 200, resp.text
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}

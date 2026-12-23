@@ -103,8 +103,9 @@ def test_refuses_unsafe_arguments(tmp_path, capsys):
     assert "p@" not in capsys.readouterr().out
 
 
-def test_connection_failure_is_reported_without_the_password(capsys):
-    code = main(["--target", "postgresql://cmx:VerySecret1@127.0.0.1:1/cmx"])
+def test_connection_failure_is_reported_without_the_password(capsys, monkeypatch):
+    monkeypatch.delenv("TARGET_DATABASE_URL", raising=False)
+    code = main(["--source", SOURCE, "--target", "postgresql://cmx:VerySecret1@127.0.0.1:1/cmx"])  # --source is required
     captured = capsys.readouterr()
     assert code == 5
     assert "VerySecret1" not in captured.out + captured.err

@@ -1,7 +1,8 @@
 """Manage investigator accounts from the command line (bootstrap the first administrator, emergencies).
 
-Run from backend/ against the configured DATABASE_URL:
+Run from backend/ with DATABASE_URL set explicitly in the environment to the database you mean:
 
+    export DATABASE_URL='postgres://...'        # or sqlite:///./cybermulex.db for the local database
     .venv/bin/python -m scripts.manage_users list
     .venv/bin/python -m scripts.manage_users create --username jdoe --full-name "J. Doe" --role admin
     .venv/bin/python -m scripts.manage_users set-password --username jdoe
@@ -13,14 +14,39 @@ Run from backend/ against the configured DATABASE_URL:
 Passwords are read with a hidden prompt (or from stdin with --password-stdin, for automation); they are
 never accepted as command-line arguments, which would leak into shell history and process lists.
 New and reset passwords are temporary: the user must change them at the next sign-in.
+
+Target safety: the command refuses to run unless DATABASE_URL is set in the environment (a value only in .env
+does not count), refuses when TARGET_DATABASE_URL names a different database, and never falls back to SQLite
+when the given database is unreachable. These checks run before any application module is imported, because
+importing app.database opens a connection.
 """
 from __future__ import annotations
 
 import argparse
 import getpass
+import os
+import re
 import sys
 
-import re
+
+def explicit_database_url(environ=os.environ) -> str:
+    """DATABASE_URL from the environment, required and unambiguous. Raises SystemExit otherwise."""
+    url = (environ.get("DATABASE_URL") or "").strip()
+    if not url:
+        raise SystemExit(
+            "Refusing to run: set DATABASE_URL in the environment to the database to manage, for example\n"
+            "  export DATABASE_URL='postgres://...'   or   export DATABASE_URL='sqlite:///./cybermulex.db'\n"
+            "This command never uses a DATABASE_URL from .env or falls back to the local working database."
+        )
+    other = (environ.get("TARGET_DATABASE_URL") or "").strip()
+    if other and other != url:
+        raise SystemExit("Refusing to run: DATABASE_URL and TARGET_DATABASE_URL name different databases. Unset one.")
+    return url
+
+
+if __name__ == "__main__":
+    explicit_database_url()  # before any app import: importing app.database connects to the configured database
+    os.environ["ALLOW_SQLITE_FALLBACK"] = "false"  # an unreachable target must fail, never write to SQLite instead
 
 from sqlalchemy import func, select
 
@@ -69,6 +95,7 @@ def main(argv=None) -> int:
             p.add_argument("--password-stdin", action="store_true")
     args = parser.parse_args(argv)
 
+    explicit_database_url()  # also when main() is called directly, before any write
     create_tables()
     apply_migrations(engine)
     with SessionLocal() as db:

@@ -197,6 +197,7 @@ account is created on first API start. To create named accounts, including the f
 
 ```bash
 cd backend
+export DATABASE_URL=sqlite:///./cybermulex.db     # required: the tool never assumes a database
 .venv/bin/python -m scripts.manage_users create --username jdoe --full-name "J. Doe" --role admin
 ```
 

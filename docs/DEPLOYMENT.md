@@ -183,19 +183,34 @@ It writes everything in one transaction. It refuses to run if any table it would
 rows, so it never overwrites or deletes anything. Afterwards it resets the PostgreSQL ID sequences and
 checks the row counts.
 
-**Choose the source.** By default the script reads `backend/cybermulex.db`. If you have changed case
-statuses locally, those statuses are copied too, but their notes and history are not. To start
-production from the original synthetic state, pass a clean copy with
-`--source sqlite:////absolute/path/to/clean.db`.
+**Choose the source.** `--source` is **required**: the script never picks a database itself.
+- It must be an existing, non-empty SQLite file, which the script opens **read-only**. A mistyped path is
+  refused, and no empty file is created.
+- To start production from the original synthetic state, use a fresh copy of the pristine dataset (see
+  the README's test-data prerequisite for its SHA-256). Never use the backup file itself or your working
+  database: case statuses you changed locally would be copied without their notes and history.
+
+The target must be given exactly once, by `TARGET_DATABASE_URL` or `--target` (identical if both). Run as
+a script, it never opens the application database named in `.env`.
 
 1. In Render, open `cybermulex-db` → **Access Control**, and temporarily add **your own IP only**
    (`<your-ip>/32`). Copy the **External Database URL**.
-2. From `backend/`:
+2. From `backend/`, first make a fresh working copy of the pristine dataset and verify it. Never point
+   the import at the backup itself; the copy is what `--source` reads:
+
+   ```bash
+   cp ~/CyberMuleX-data/pristine/cybermulex.pristine.db /tmp/cmx-import.db
+   shasum -a 256 /tmp/cmx-import.db
+   # expected: a75030ce4f2badceb35acab198d96ae15ffee56e1ee7843ea72221c4e7d0dc61  /tmp/cmx-import.db
+   ```
+
+   The hash must match **exactly** before you continue. If it differs, stop: do not import, and check
+   the backup against its recorded hash (`cybermulex.pristine.db.sha256`, beside it). Then run the import:
 
    ```bash
    export TARGET_DATABASE_URL='<external database URL>'   # keep it out of shell history if you can
-   .venv/bin/python -m scripts.copy_sqlite_to_postgres --dry-run
-   .venv/bin/python -m scripts.copy_sqlite_to_postgres
+   .venv/bin/python -m scripts.copy_sqlite_to_postgres --source sqlite:////tmp/cmx-import.db --dry-run
+   .venv/bin/python -m scripts.copy_sqlite_to_postgres --source sqlite:////tmp/cmx-import.db
    unset TARGET_DATABASE_URL
    ```
 

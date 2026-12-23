@@ -1,11 +1,15 @@
-"""Copy the synthetic dataset (with its existing ML scores and investigation cases) from the local
-SQLite database into an empty production database, without retraining anything.
+"""Copy the synthetic dataset (with its existing ML scores and investigation cases) from a SQLite
+database file into an empty production database, without retraining anything.
 
     cd backend
-    TARGET_DATABASE_URL='postgres://...'  .venv/bin/python -m scripts.copy_sqlite_to_postgres --dry-run
-    TARGET_DATABASE_URL='postgres://...'  .venv/bin/python -m scripts.copy_sqlite_to_postgres
+    TARGET_DATABASE_URL='postgres://...'  .venv/bin/python -m scripts.copy_sqlite_to_postgres --source sqlite:////abs/copy.db --dry-run
+    TARGET_DATABASE_URL='postgres://...'  .venv/bin/python -m scripts.copy_sqlite_to_postgres --source sqlite:////abs/copy.db
 
 Safety:
+  * Both ends are explicit. `--source` is required and must be an existing, non-empty, readable SQLite file;
+    it is opened read-only, so a mistyped path never creates a file. The target comes from `--target` or
+    $TARGET_DATABASE_URL (exactly one, or both identical). Nothing touches the target until both are valid.
+  * Run as a script, it never opens the application database configured in .env (see the guard below).
   * Refuses to run if any table it would fill already contains rows (never overwrites, deletes or resets).
   * Copies everything in ONE transaction: on any error nothing is written.
   * Does not copy login accounts or anything tied to them (auth_* tables: sessions, MFA recovery codes,
@@ -17,14 +21,22 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from pathlib import Path
 from typing import Dict, List
+from urllib.parse import quote
+
+if __name__ == "__main__":
+    # Importing app.database creates the application engine from DATABASE_URL (or .env). This script never uses
+    # it: pin it to an in-memory SQLite database so that an import never opens the local working database.
+    os.environ["DATABASE_URL"] = "sqlite://"
+    os.environ["SQLITE_FALLBACK_URL"] = "sqlite://"
+    os.environ["ALLOW_SQLITE_FALLBACK"] = "false"
 
 from sqlalchemy import create_engine, func, insert, select, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import SQLAlchemyError
 
 from app import models  # noqa: F401  (registers every table on Base.metadata)
-from app.config import settings
 from app.database import Base, engine_options, normalize_database_url, redact_database_url
 from app.logging_config import redact
 
@@ -41,6 +53,48 @@ EXCLUDED_TABLES = (
     "case_activities",
 )
 BATCH = 1000
+
+
+SQLITE_HEADER = b"SQLite format 3\x00"
+
+
+class SourceError(ValueError):
+    """The --source database is missing, empty, unreadable or not a SQLite file."""
+
+
+def source_file(source_url: str) -> Path:
+    """The source database file, validated before anything is opened. Raises SourceError."""
+    try:
+        url = make_url(source_url)
+    except Exception:
+        raise SourceError("--source is not a valid database URL; use sqlite:////absolute/path/to/copy.db.") from None
+    if url.get_backend_name() != "sqlite":
+        raise SourceError("--source must be a SQLite database file (sqlite:////absolute/path/to/copy.db).")
+    name = url.database or ""
+    if not name or name == ":memory:" or name.startswith("file:"):
+        raise SourceError("--source must name a SQLite database file on disk (sqlite:////absolute/path/to/copy.db).")
+    path = Path(name).expanduser()
+    if not path.exists():
+        raise SourceError(f"Source database not found: {path}. Nothing was changed.")
+    if not path.is_file():
+        raise SourceError(f"Source is not a regular file: {path}. Nothing was changed.")
+    if path.stat().st_size == 0:
+        raise SourceError(f"Source database is empty (0 bytes): {path}. Nothing was changed.")
+    if not os.access(path, os.R_OK):
+        raise SourceError(f"Source database is not readable: {path}. Nothing was changed.")
+    try:
+        with path.open("rb") as fh:
+            header = fh.read(len(SQLITE_HEADER))
+    except OSError:
+        raise SourceError(f"Source database cannot be read: {path}. Nothing was changed.") from None
+    if header != SQLITE_HEADER:
+        raise SourceError(f"Source is not a SQLite database: {path}. Nothing was changed.")
+    return path.resolve()
+
+
+def open_source_read_only(path: Path) -> Engine:
+    """A SQLite engine on `path` in read-only mode: no writes, and no file is ever created."""
+    return create_engine(f"sqlite:///file:{quote(str(path))}?mode=ro&uri=true", connect_args={"check_same_thread": False}, future=True)
 
 
 def tables_to_copy():
@@ -63,10 +117,15 @@ def copy(source_url: str, target_url: str, dry_run: bool, allow_non_postgres_tar
     if source_url == target_url:
         print("Source and target are the same database.", file=sys.stderr)
         return 2
+    try:
+        source_path = source_file(source_url)  # validated before the target is touched
+    except SourceError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
-    print(f"Source: {redact_database_url(source_url)}")
+    print(f"Source: {redact_database_url(source_url)} (read-only)")
     print(f"Target: {redact_database_url(target_url)}")
-    source = create_engine(source_url, **engine_options(source_url))
+    source = open_source_read_only(source_path)
     target = create_engine(target_url, **engine_options(target_url))
     try:
         return _copy(source, target, dry_run)
@@ -122,17 +181,35 @@ def _copy(source: Engine, target: Engine, dry_run: bool) -> int:
     return 0
 
 
+def resolve_target(cli_value: str | None, env_value: str | None) -> str:
+    """The one explicit target: --target or $TARGET_DATABASE_URL. Raises ValueError when unset, empty or ambiguous."""
+    cli = (cli_value or "").strip()
+    env = (env_value or "").strip()
+    if cli_value is not None and not cli:
+        raise ValueError("--target is empty.")
+    if env_value is not None and not env and not cli:
+        raise ValueError("TARGET_DATABASE_URL is set but empty.")
+    if cli and env and cli != env:
+        raise ValueError("--target and TARGET_DATABASE_URL name different databases; use only one.")
+    target = cli or env
+    if not target:
+        raise ValueError("No target: set TARGET_DATABASE_URL or pass --target (the script never guesses one).")
+    return target
+
+
 def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--source", default=settings.sqlite_fallback_url, help="SQLite URL (default: the local backend database)")
-    parser.add_argument("--target", default=os.environ.get("TARGET_DATABASE_URL"), help="Target URL (default: $TARGET_DATABASE_URL)")
+    parser.add_argument("--source", required=True, help="SQLite file to copy from, e.g. sqlite:////absolute/path/to/copy.db (required)")
+    parser.add_argument("--target", default=None, help="Target PostgreSQL URL (or set $TARGET_DATABASE_URL; not both, unless identical)")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--allow-non-postgres-target", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
-    if not args.target:
-        parser.error("set TARGET_DATABASE_URL or pass --target")
     try:
-        return copy(args.source, args.target, args.dry_run, args.allow_non_postgres_target)
+        target = resolve_target(args.target, os.environ.get("TARGET_DATABASE_URL"))
+    except ValueError as exc:
+        parser.error(str(exc))  # exits 2 before any database is opened
+    try:
+        return copy(args.source, target, args.dry_run, args.allow_non_postgres_target)
     except SQLAlchemyError as exc:
         # One redacted line: the driver message names host/database, never the password.
         detail = redact(str(getattr(exc, "orig", None) or exc).strip().splitlines()[0])

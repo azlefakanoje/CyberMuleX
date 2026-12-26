@@ -1,0 +1,44 @@
+# Netlify configuration for the CyberMule X frontend (the Netlify counterpart of vercel.json).
+# Set the site's Base directory to "frontend" in the Netlify UI: Netlify reads this file from there, and the
+# paths below are relative to it. Set VITE_API_BASE_URL (the API's https origin) in the Netlify UI.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # package.json requires Node >= 22.12.0.
+  NODE_VERSION = "22"
+  # Make vite.config.ts stop the build when VITE_API_BASE_URL is missing or invalid (it only checks
+  # automatically on Vercel), instead of shipping a frontend that calls the wrong place.
+  REQUIRE_API_BASE_URL = "1"
+
+# Single-page app: serve index.html for client-side routes such as /cases/123. Without force = true,
+# existing files (index.html, /assets/*, favicon.svg) are served as they are, as on Vercel.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+
+# Vite gives built assets content-hashed names, so they can be cached forever.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The entry page must be revalidated so a new deploy is picked up.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
